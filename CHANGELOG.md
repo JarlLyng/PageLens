@@ -4,7 +4,7 @@ All notable changes to PageLens are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.3.0] - 2026-12-04
 
 ### Added
 
@@ -13,6 +13,19 @@ All notable changes to PageLens are documented here. The format is based on
   the figures cover everything loaded since then, not only the current view,
   and offers **Reload and measure this view**. No new permission: it uses the
   access you give PageLens when you click its icon.
+
+### Fixed
+
+- The "monthly visits" field counted only 1, 1,001, 2,001 … as valid, so even
+  the default 10,000 was announced as invalid by screen readers. Every whole
+  number is valid now; the arrow keys still move it by a thousand.
+
+### Internal
+
+- Dependency housekeeping: tldts 7.6.1 (a newer public suffix list for
+  first/third-party detection), Tailwind CSS 4.3.5, Vite 7.3.8, and newer build
+  and test tooling. Clears the open Dependabot alerts, all of them in build and
+  test tooling (`minimatch`, `cross-spawn`).
 
 ## [1.2.1] - 2026-10-22
 
