@@ -34,6 +34,7 @@ export function collectPageResources(): RawCollectorResult {
 
   return {
     pageUrl: location.href,
+    loadedUrl: navEntry?.name ?? null,
     navigation,
     resources,
     autoplayVideoCount,

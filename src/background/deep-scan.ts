@@ -185,6 +185,7 @@ export async function runDeepScan(tabId: number): Promise<DeepScanRaw> {
 
     const raw: RawCollectorResult = {
       pageUrl: pageInfo.url || mainDocUrl,
+      loadedUrl: mainDocUrl || null,
       navigation: {
         transferSize: navBytes,
         encodedBodySize: navBytes,

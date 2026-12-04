@@ -81,13 +81,18 @@ here. This public repo keeps only code, normal OSS docs, and the marketing site.
   the device via `chrome.storage.local`).
 - **Send feedback** link at the bottom of the popup: a `mailto:` to
   `support@iamjarl.com` with only the version in the subject — no page URL.
+- **Single-page app notice** (#8): when the page has changed route since its
+  document loaded, the popup says the figures cover every view since that load
+  and offers **Reload and measure this view** (reloads the tab, then a quick
+  scan). Detection only; nothing re-scans on its own.
 
 ### Features that do NOT exist (common hallucination targets)
 
 - No accounts, login, or cloud sync.
 - No history / compare-across-visits or trend graphs (yet — roadmap).
 - No PDF export (yet — roadmap).
-- No SPA route-change re-scan (single-load snapshot only).
+- No automatic re-scan on SPA route changes: the popup only detects one and
+  offers a reload.
 - No unused-JS/CSS measurement in **quick** scan — that's deep-scan only.
 - No analytics or tracking in the extension; no data sold or shared.
 - The published store build has **no** `debugger` permission / deep scan.

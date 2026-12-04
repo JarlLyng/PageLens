@@ -4,6 +4,16 @@ All notable changes to PageLens are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Single-page apps:** when a page has changed address since it loaded, as
+  React, Vue and similar apps do when you click around, the popup now says that
+  the figures cover everything loaded since then, not only the current view,
+  and offers **Reload and measure this view**. No new permission: it uses the
+  access you give PageLens when you click its icon.
+
 ## [1.2.1] - 2026-10-22
 
 ### Fixed

@@ -12,6 +12,7 @@ import {
   bestPracticesScore,
   generateRecommendations,
 } from '@/core/recommendations'
+import { routeChangedSinceLoad } from '@/core/route'
 import { computeEcoScore } from '@/core/score'
 import { collectPageResources } from '@/content/collector'
 import { checkGreenHosting } from '@/lib/greenweb'
@@ -41,11 +42,19 @@ function hostnameOf(url: string): string | null {
   }
 }
 
-/** Shared pipeline: raw capture (+ optional coverage) → full snapshot. */
+/**
+ * Shared pipeline: raw capture (+ optional coverage) → full snapshot.
+ *
+ * `freshLoad` is true when this scan reloaded the page itself (deep scan,
+ * reload-and-scan). The figures then cover one load of the current view, even
+ * if the app redirected on the client while loading, so there is no route
+ * change to report.
+ */
 async function buildSnapshot(
   raw: RawCollectorResult,
   scanMode: ScanMode,
   coverage: CoverageSummary | null,
+  freshLoad: boolean,
 ): Promise<AnalysisSnapshot> {
   const resources = classifyResources(raw)
   const weight = aggregateWeight(raw)
@@ -86,17 +95,58 @@ async function buildSnapshot(
     score,
     recommendations,
     coverage,
+    routeChangedFrom:
+      !freshLoad && routeChangedSinceLoad(raw.loadedUrl, raw.pageUrl)
+        ? raw.loadedUrl
+        : null,
   }
 }
 
-async function quickScan(tabId: number): Promise<AnalysisSnapshot> {
+async function quickScan(
+  tabId: number,
+  freshLoad = false,
+): Promise<AnalysisSnapshot> {
   const [injection] = await chrome.scripting.executeScript({
     target: { tabId },
     func: collectPageResources,
   })
   const raw = injection?.result
   if (!raw) throw new Error('Collector returned no data for this tab.')
-  return buildSnapshot(raw, 'quick', null)
+  return buildSnapshot(raw, 'quick', null, freshLoad)
+}
+
+const RELOAD_TIMEOUT_MS = 15_000
+const RELOAD_SETTLE_MS = 1_500
+
+/** Resolves once the tab has finished loading, or rejects on timeout. */
+function waitForLoad(tabId: number): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      chrome.tabs.onUpdated.removeListener(listener)
+      reject(new Error('The page took too long to reload.'))
+    }, RELOAD_TIMEOUT_MS)
+    function listener(id: number, info: { status?: string }) {
+      if (id !== tabId || info.status !== 'complete') return
+      clearTimeout(timer)
+      chrome.tabs.onUpdated.removeListener(listener)
+      resolve()
+    }
+    chrome.tabs.onUpdated.addListener(listener)
+  })
+}
+
+/**
+ * Reload the tab and quick-scan the fresh load, so a single-page app's current
+ * view is measured on its own (#8). The activeTab grant from the toolbar click
+ * survives the reload; no further permission is needed.
+ */
+async function reloadAndScan(tabId: number): Promise<AnalysisSnapshot> {
+  const loaded = waitForLoad(tabId)
+  await chrome.tabs.reload(tabId)
+  await loaded
+  // Let late and lazy resources land, as the deep scan does.
+  await new Promise((resolve) => setTimeout(resolve, RELOAD_SETTLE_MS))
+  return quickScan(tabId, true)
 }
 
 async function deepScan(tabId: number): Promise<AnalysisSnapshot> {
@@ -111,6 +161,7 @@ async function deepScan(tabId: number): Promise<AnalysisSnapshot> {
     raw,
     'deep',
     combineCoverage(scripts, cssRules, cssSheets),
+    true,
   )
 }
 
@@ -121,7 +172,9 @@ chrome.runtime.onMessage.addListener(
         ? deepScan(request.tabId)
         : request.type === 'ANALYZE'
           ? quickScan(request.tabId)
-          : null
+          : request.type === 'RELOAD_SCAN'
+            ? reloadAndScan(request.tabId)
+            : null
 
     if (!work) return undefined
 

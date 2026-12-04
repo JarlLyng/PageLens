@@ -65,8 +65,8 @@ The published store build leaves the deep scan out entirely: see section 6.
 
 1. The toolbar click opens the popup.
    [`useAnalysis`](../src/popup/hooks/useAnalysis.ts) finds the active tab,
-   refuses browser-internal pages, and sends `ANALYZE` (or `DEEP_SCAN`) to the
-   service worker ([`lib/messaging.ts`](../src/lib/messaging.ts)).
+   refuses browser-internal pages, and sends `ANALYZE` (or `DEEP_SCAN`, or
+   `RELOAD_SCAN`) to the service worker ([`lib/messaging.ts`](../src/lib/messaging.ts)).
 2. The [service worker](../src/background/service-worker.ts) gets the raw
    capture from the collector or the deep scan.
 3. Both feed one pipeline, `buildSnapshot`: classify → aggregate →
@@ -97,6 +97,7 @@ src/
     score.ts               sub-scores → 0–100 → A–F
     recommendations.ts     rule engine + best-practices sub-score
     coverage.ts            JS and CSS coverage → unused bytes (deep scan)
+    route.ts               single-page app route change since load
     constants.ts           thresholds, weights, limits
     format.ts              bytes, grams, percentages
   background/
@@ -211,7 +212,15 @@ All in `chrome.storage.local`, on the device:
 
 - **Cross-origin bytes in the quick scan** are estimated where the server sends
   no Timing-Allow-Origin. The deep scan measures them exactly.
-- **One load, one snapshot.** A single-page app's route changes are not
-  re-scanned (#8).
+- **One load, one snapshot.** Resource Timing keeps everything since the
+  document loaded, so after a single-page app changes route the quick scan
+  covers every view since then. The worker compares the document's URL (the
+  navigation entry) with the current one (`core/route.ts`: path, or a hash
+  route; not an anchor or a query) and the popup says so, with **Reload and
+  measure this view**: `RELOAD_SCAN` reloads the tab, waits for the load and a
+  short settle, and quick-scans. The activeTab grant survives the reload, so
+  it needs no new permission. A scan that reloaded the page itself (this one,
+  or the deep scan) reports no route change, even if the app redirects on the
+  client while loading (#8).
 - **No history or export yet.** Compare across visits (#5) and PDF export (#6)
   are on the roadmap.

@@ -10,6 +10,12 @@ export type AnalysisState =
 const UNSCRIPTABLE =
   /^(chrome|edge|about|chrome-extension|view-source|devtools):/
 
+const REQUEST_TYPE = {
+  quick: 'ANALYZE',
+  deep: 'DEEP_SCAN',
+  reload: 'RELOAD_SCAN',
+} as const
+
 interface Target {
   tabId: number
   url: string
@@ -32,15 +38,15 @@ export function useAnalysis() {
   }, [])
 
   const run = useCallback(
-    async (mode: 'quick' | 'deep') => {
+    async (mode: 'quick' | 'deep' | 'reload') => {
       setState({
         status: 'loading',
-        detail: mode === 'deep' ? 'Reloading page and measuring…' : undefined,
+        detail: mode === 'quick' ? undefined : 'Reloading page and measuring…',
       })
       try {
         const target = await resolveTarget()
         const response = await sendMessage({
-          type: mode === 'deep' ? 'DEEP_SCAN' : 'ANALYZE',
+          type: REQUEST_TYPE[mode],
           tabId: target.tabId,
         })
         if (!response.ok) throw new Error(response.error)
@@ -60,6 +66,7 @@ export function useAnalysis() {
   }, [run])
 
   const runDeepScan = useCallback(() => void run('deep'), [run])
+  const reloadAndScan = useCallback(() => void run('reload'), [run])
 
-  return { state, runDeepScan }
+  return { state, runDeepScan, reloadAndScan }
 }

@@ -7,6 +7,7 @@ import { WeightBreakdownView } from './components/WeightBreakdown'
 import { Recommendations } from './components/Recommendations'
 import { Methodology } from './components/Methodology'
 import { ScanModeBar } from './components/ScanModeBar'
+import { RouteChangeNotice } from './components/RouteChangeNotice'
 import { FeedbackLink } from './components/FeedbackLink'
 import { setMonthlyVisits } from '@/lib/settings'
 
@@ -29,7 +30,7 @@ function LoadingSkeleton() {
 }
 
 export function App() {
-  const { state, runDeepScan } = useAnalysis()
+  const { state, runDeepScan, reloadAndScan } = useAnalysis()
   const [visits, setVisits] = useState<number | null>(null)
 
   // Seed the visits control from the analyzed snapshot once it arrives.
@@ -81,6 +82,13 @@ export function App() {
             coverage={state.snapshot.coverage}
             onDeepScan={__STORE_BUILD__ ? undefined : runDeepScan}
           />
+          {state.snapshot.routeChangedFrom && (
+            <RouteChangeNotice
+              loadedUrl={state.snapshot.routeChangedFrom}
+              currentUrl={state.snapshot.pageUrl}
+              onReload={reloadAndScan}
+            />
+          )}
           <EcoScoreCard score={state.snapshot.score} />
           <CarbonEstimateCard
             gramsPerView={state.snapshot.carbon.gramsPerView}

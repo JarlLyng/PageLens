@@ -12,7 +12,14 @@ export interface DeepScanRequest {
   tabId: number
 }
 
-export type PageLensRequest = AnalyzeRequest | DeepScanRequest
+/** Reload the tab, then quick-scan the fresh load (#8). */
+export interface ReloadScanRequest {
+  type: 'RELOAD_SCAN'
+  tabId: number
+}
+
+export type PageLensRequest =
+  AnalyzeRequest | DeepScanRequest | ReloadScanRequest
 
 export type PageLensResponse =
   { ok: true; data: AnalysisSnapshot } | { ok: false; error: string }

@@ -33,6 +33,11 @@ export interface RawNavigationEntry {
 /** Raw payload returned by the injected page collector — must be JSON-serializable. */
 export interface RawCollectorResult {
   pageUrl: string
+  /**
+   * The URL the document was loaded with (the navigation entry). It differs
+   * from pageUrl once a single-page app has changed route (#8).
+   */
+  loadedUrl: string | null
   navigation: RawNavigationEntry | null
   resources: RawResourceEntry[]
   autoplayVideoCount: number
@@ -134,4 +139,10 @@ export interface AnalysisSnapshot {
   recommendations: Recommendation[]
   /** Present only for deep scans. */
   coverage: CoverageSummary | null
+  /**
+   * The URL the page loaded with, when a single-page app has changed route
+   * since: the figures then cover every view since that load (#8). Null when
+   * the page is still on the route it loaded, or was just reloaded.
+   */
+  routeChangedFrom: string | null
 }
