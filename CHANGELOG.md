@@ -4,19 +4,21 @@ All notable changes to PageLens are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.3.1] - 2026-12-22
 
 ### Changed
 
 - **A new icon:** a page under a magnifier, a lime line on black, in the same
   family as the other IAMJARL apps. The 128 px icon now has the transparent
   padding Chrome asks for, so it no longer looks larger than other extensions.
+  The popup shows the icon in its header, where a purple "P" tile used to be.
 
 ### Internal
 
 - `npm run icons`, which drew the old icon in code, is gone; the icons come
   from the design system. `npm run package:store` now fails if the store build
   asks for the `debugger` permission or an icon is not as Chrome asks.
+- Dependency housekeeping: tldts 7.6.6 and newer build and test tooling.
 
 ## [1.3.0] - 2026-12-04
 
