@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <rect width="128" height="128" rx="28" fill="#A435D2" />
-  <circle cx="64" cy="64" r="42" fill="none" stroke="#ffffff" stroke-width="14" />
-  <circle cx="64" cy="64" r="16" fill="#0cce6b" />
+<!-- IAMJARL app icon for PageLens: generated from icons/pagelens.svg, do not edit. v1.42.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" rx="229.1" fill="#000000"/>
+  <path d="M476 828 H292 Q228 828 228 764 V260 Q228 196 292 196 H636 Q700 196 700 260 V420" fill="none" stroke="#D0FF00" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M364 356 H564" fill="none" stroke="#D0FF00" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="640" cy="640" r="128" fill="none" stroke="#D0FF00" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M731 731 L828 828" fill="none" stroke="#D0FF00" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
