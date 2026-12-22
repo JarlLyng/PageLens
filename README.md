@@ -94,7 +94,7 @@ src/
 tests/           Vitest suites for core/ (incl. score calibration)
 site/            Marketing site (Vite + React) → pagelens.iamjarl.com
 docs/            Architecture & Chrome Web Store guides
-scripts/         Icon generator and Chrome Web Store publishing (cws.mjs)
+scripts/         Chrome Web Store publishing (cws.mjs), store build check
 ```
 
 The analysis logic in `src/core/` is deliberately pure, with no `chrome.*` or

@@ -112,7 +112,6 @@ src/
   popup/                   React UI (index.html, App.tsx, components/, hooks/)
 tests/                     vitest suites
 scripts/
-  generate-icons.mjs       dependency-free icon generator
   cws.mjs                  Chrome Web Store API publishing (used by CI)
 site/                      marketing site, its own npm project
 ```
