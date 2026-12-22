@@ -4,7 +4,7 @@
 // representation of what users see. Run: npm run shots (from site/).
 
 import { Resvg } from '@resvg/resvg-js'
-import { writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -22,6 +22,14 @@ const C = {
   gradeA: '#0cce6b',
   green: '#1a8a4a',
 }
+
+// The popup's header shows the extension's own 48 px icon (#137); the
+// screenshots embed the same file, so they show what the popup shows.
+const ICON48 = readFileSync(
+  resolve(dir, '..', '..', 'public', 'icons', 'icon48.png'),
+).toString('base64')
+const popupIcon = (x, y, s) =>
+  `<image x="${x}" y="${y}" width="${s}" height="${s}" href="data:image/png;base64,${ICON48}" />`
 
 const t = (x, y, size, fill, content, { w = 400, anchor = 'start' } = {}) =>
   `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="${anchor}">${content}</text>`
@@ -76,8 +84,7 @@ const card = `
   <rect x="${CX}" y="${CY}" width="${CW}" height="${CH}" rx="22" fill="#ffffff" stroke="${C.border}" />
 
   <!-- header -->
-  <rect x="${px}" y="${CY + 26}" width="32" height="32" rx="8" fill="${C.primary}" />
-  ${t(px + 16, CY + 48, 18, '#ffffff', 'P', { w: 700, anchor: 'middle' })}
+  ${popupIcon(px, CY + 26, 32)}
   ${t(px + 44, CY + 49, 20, C.text, 'PageLens', { w: 700 })}
   ${t(px, CY + 84, 15, C.faint, 'example.com')}
 
@@ -171,8 +178,7 @@ const card2 = `
   <rect x="${CX + 6}" y="${CY + 12}" width="${CW}" height="${CH}" rx="22" fill="#c9b6da" opacity="0.5" />
   <rect x="${CX}" y="${CY}" width="${CW}" height="${CH}" rx="22" fill="#ffffff" stroke="${C.border}" />
 
-  <rect x="${px}" y="${CY + 26}" width="32" height="32" rx="8" fill="${C.primary}" />
-  ${t(px + 16, CY + 48, 18, '#ffffff', 'P', { w: 700, anchor: 'middle' })}
+  ${popupIcon(px, CY + 26, 32)}
   ${t(px + 44, CY + 49, 20, C.text, 'PageLens', { w: 700 })}
   ${t(px, CY + 84, 15, C.faint, 'example.com')}
 
