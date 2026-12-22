@@ -4,7 +4,7 @@
 // representation of what users see. Run: npm run shots (from site/).
 
 import { Resvg } from '@resvg/resvg-js'
-import { writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -23,6 +23,14 @@ const C = {
   green: '#1a8a4a',
 }
 
+// The popup's header shows the extension's own 48 px icon (#137); the
+// screenshots embed the same file, so they show what the popup shows.
+const ICON48 = readFileSync(
+  resolve(dir, '..', '..', 'public', 'icons', 'icon48.png'),
+).toString('base64')
+const popupIcon = (x, y, s) =>
+  `<image x="${x}" y="${y}" width="${s}" height="${s}" href="data:image/png;base64,${ICON48}" />`
+
 const t = (x, y, size, fill, content, { w = 400, anchor = 'start' } = {}) =>
   `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${size}" font-weight="${w}" fill="${fill}" text-anchor="${anchor}">${content}</text>`
 
@@ -33,6 +41,8 @@ const CW = 470
 const CH = 600
 const px = CX + 28 // inner left
 const pr = CX + CW - 28 // inner right
+const SCORE_INSET = 20 // padding inside the Eco Score card
+const TILE_W = (pr - px - 16) / 2 // two carbon tiles, 16 apart, card width
 
 const subScores = [
   ['Carbon', 82],
@@ -42,14 +52,18 @@ const subScores = [
 ]
 const subScoreRows = subScores
   .map(([label, val], i) => {
+    // Inside the score card, with the same 20 px inset as the grade tile;
+    // the rows used to start and end on the card's border.
     const y = CY + 205 + i * 22
-    const trackX = px + 128
-    const trackW = 150
+    const left = px + SCORE_INSET
+    const right = pr - SCORE_INSET
+    const trackX = left + 120
+    const trackW = right - 36 - trackX
     return `
-      ${t(px, y, 13, C.sub, label)}
+      ${t(left, y, 13, C.sub, label)}
       <rect x="${trackX}" y="${y - 9}" width="${trackW}" height="6" rx="3" fill="${C.track}" />
       <rect x="${trackX}" y="${y - 9}" width="${(trackW * val) / 100}" height="6" rx="3" fill="${C.primary}" />
-      ${t(pr, y, 13, C.sub, String(val), { anchor: 'end' })}`
+      ${t(right, y, 13, C.sub, String(val), { anchor: 'end' })}`
   })
   .join('')
 
@@ -76,8 +90,7 @@ const card = `
   <rect x="${CX}" y="${CY}" width="${CW}" height="${CH}" rx="22" fill="#ffffff" stroke="${C.border}" />
 
   <!-- header -->
-  <rect x="${px}" y="${CY + 26}" width="32" height="32" rx="8" fill="${C.primary}" />
-  ${t(px + 16, CY + 48, 18, '#ffffff', 'P', { w: 700, anchor: 'middle' })}
+  ${popupIcon(px, CY + 26, 32)}
   ${t(px + 44, CY + 49, 20, C.text, 'PageLens', { w: 700 })}
   ${t(px, CY + 84, 15, C.faint, 'example.com')}
 
@@ -91,12 +104,12 @@ const card = `
   ${subScoreRows}
 
   <!-- carbon tiles -->
-  <rect x="${px}" y="${CY + 315}" width="195" height="78" rx="14" fill="#ffffff" stroke="${C.border}" />
+  <rect x="${px}" y="${CY + 315}" width="${TILE_W}" height="78" rx="14" fill="#ffffff" stroke="${C.border}" />
   ${t(px + 18, CY + 356, 24, C.text, '0.24 g', { w: 700 })}
   ${t(px + 18, CY + 378, 14, C.sub, 'CO&#8322; per view')}
-  <rect x="${px + 211}" y="${CY + 315}" width="195" height="78" rx="14" fill="#ffffff" stroke="${C.border}" />
-  ${t(px + 229, CY + 356, 24, C.text, '28.8 kg', { w: 700 })}
-  ${t(px + 229, CY + 378, 14, C.sub, 'CO&#8322; per year')}
+  <rect x="${px + TILE_W + 16}" y="${CY + 315}" width="${TILE_W}" height="78" rx="14" fill="#ffffff" stroke="${C.border}" />
+  ${t(px + TILE_W + 34, CY + 356, 24, C.text, '28.8 kg', { w: 700 })}
+  ${t(px + TILE_W + 34, CY + 378, 14, C.sub, 'CO&#8322; per year')}
 
   <!-- green hosting -->
   <circle cx="${px + 10}" cy="${CY + 425}" r="10" fill="${C.gradeA}" />
@@ -171,8 +184,7 @@ const card2 = `
   <rect x="${CX + 6}" y="${CY + 12}" width="${CW}" height="${CH}" rx="22" fill="#c9b6da" opacity="0.5" />
   <rect x="${CX}" y="${CY}" width="${CW}" height="${CH}" rx="22" fill="#ffffff" stroke="${C.border}" />
 
-  <rect x="${px}" y="${CY + 26}" width="32" height="32" rx="8" fill="${C.primary}" />
-  ${t(px + 16, CY + 48, 18, '#ffffff', 'P', { w: 700, anchor: 'middle' })}
+  ${popupIcon(px, CY + 26, 32)}
   ${t(px + 44, CY + 49, 20, C.text, 'PageLens', { w: 700 })}
   ${t(px, CY + 84, 15, C.faint, 'example.com')}
 
@@ -200,8 +212,8 @@ const svg2 = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800">
   ${t(190, 175, 15, C.primary, 'RECOMMENDATIONS', { w: 700, anchor: 'middle' })}
   ${t(88, 300, 62, C.text, 'Know what to', { w: 700 })}
   ${t(88, 372, 62, C.text, 'fix first.', { w: 700 })}
-  ${t(90, 438, 25, C.sub, 'Prioritized, plain-language fixes ranked')}
-  ${t(90, 472, 25, C.sub, 'by impact — images, scripts, fonts &amp; more.')}
+  ${t(90, 438, 25, C.sub, 'Plain-language fixes for images, scripts,')}
+  ${t(90, 472, 25, C.sub, 'fonts and more, ranked by impact.')}
   ${t(90, 700, 24, C.primary, 'pagelens.iamjarl.com', { w: 700 })}
 
   ${card2}

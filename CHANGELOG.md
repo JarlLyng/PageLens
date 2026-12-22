@@ -4,6 +4,20 @@ All notable changes to PageLens are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **A new icon:** a page under a magnifier, a lime line on black, in the same
+  family as the other IAMJARL apps. The 128 px icon now has the transparent
+  padding Chrome asks for, so it no longer looks larger than other extensions.
+
+### Internal
+
+- `npm run icons`, which drew the old icon in code, is gone; the icons come
+  from the design system. `npm run package:store` now fails if the store build
+  asks for the `debugger` permission or an icon is not as Chrome asks.
+
 ## [1.3.0] - 2026-12-04
 
 ### Added

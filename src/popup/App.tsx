@@ -46,9 +46,9 @@ export function App() {
   return (
     <main className="flex flex-col gap-4 bg-ij-bg p-4 font-sans text-ij-text">
       <header className="flex items-center gap-2">
-        <span className="grid h-7 w-7 place-items-center rounded-ij-sm bg-ij-primary font-bold text-ij-on-primary">
-          P
-        </span>
+        {/* The extension's own icon, as BotLens shows its own (#137). The
+            48 px file is the full-size one, without the store's padding. */}
+        <img src="/icons/icon48.png" alt="" width={28} height={28} />
         <h1 className="text-base font-semibold">PageLens</h1>
       </header>
 
