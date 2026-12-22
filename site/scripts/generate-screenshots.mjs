@@ -212,8 +212,8 @@ const svg2 = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800">
   ${t(190, 175, 15, C.primary, 'RECOMMENDATIONS', { w: 700, anchor: 'middle' })}
   ${t(88, 300, 62, C.text, 'Know what to', { w: 700 })}
   ${t(88, 372, 62, C.text, 'fix first.', { w: 700 })}
-  ${t(90, 438, 25, C.sub, 'Prioritized, plain-language fixes ranked')}
-  ${t(90, 472, 25, C.sub, 'by impact — images, scripts, fonts &amp; more.')}
+  ${t(90, 438, 25, C.sub, 'Plain-language fixes for images, scripts,')}
+  ${t(90, 472, 25, C.sub, 'fonts and more, ranked by impact.')}
   ${t(90, 700, 24, C.primary, 'pagelens.iamjarl.com', { w: 700 })}
 
   ${card2}
