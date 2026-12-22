@@ -1,4 +1,4 @@
-<img src="public/icons/icon128.png" alt="" width="80" height="80">
+<img src="site/public/favicon.svg" alt="" width="80" height="80">
 
 # PageLens
 

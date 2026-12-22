@@ -1,6 +1,10 @@
-// Generates the social share (Open Graph) image and PNG favicon fallbacks by
-// rasterizing SVG with @resvg/resvg-js. Run locally and commit the outputs so
-// the deploy pipeline doesn't depend on fonts being present on CI.
+// Generates the social share (Open Graph) image and the Chrome Web Store promo
+// tiles by rasterizing SVG with @resvg/resvg-js. Run locally and commit the
+// outputs so the deploy pipeline doesn't depend on fonts being present on CI.
+//
+// The app icon is not drawn here. favicon.svg, favicon-32.png and
+// apple-touch-icon.png are the design system's files (#137), and the mark in
+// these pictures is read from favicon.svg, so there is one drawing.
 //
 // Run: npm run og   (from the site/ directory)
 
@@ -14,6 +18,8 @@ const publicDir = resolve(dir, '..', 'public')
 const storeDir = resolve(dir, '..', '..', 'store-assets')
 
 const FONT = 'Arial, Helvetica, sans-serif'
+
+const faviconSvg = readFileSync(resolve(publicDir, 'favicon.svg'), 'utf8')
 
 // A–F grade chips, matching the extension's data-viz palette.
 const GRADES = [
@@ -95,24 +101,16 @@ function renderToPng(svg, width) {
 // OG image
 writeFileSync(resolve(publicDir, 'og-image.png'), renderToPng(ogSvg, 1200))
 
-// PNG favicon fallbacks from the same mark as favicon.svg
-const faviconSvg = readFileSync(resolve(publicDir, 'favicon.svg'), 'utf8')
-writeFileSync(
-  resolve(publicDir, 'apple-touch-icon.png'),
-  renderToPng(faviconSvg, 180),
-)
-writeFileSync(resolve(publicDir, 'favicon-32.png'), renderToPng(faviconSvg, 32))
-
 // --- Chrome Web Store promo tiles (designed marketing assets) ---
 
-/** The brand lens mark as an SVG group, sized to `s`. */
+/** The app icon from favicon.svg, placed at (x, y) and sized to `s`. */
 function logo(x, y, s) {
-  const c = s / 2
-  return `<g transform="translate(${x},${y})">
-    <rect width="${s}" height="${s}" rx="${s * 0.234}" fill="#A435D2" />
-    <circle cx="${c}" cy="${c}" r="${s * 0.333}" fill="none" stroke="#ffffff" stroke-width="${s * 0.117}" />
-    <circle cx="${c}" cy="${c}" r="${s * 0.125}" fill="#0cce6b" />
-  </g>`
+  const viewBox = faviconSvg.match(/viewBox="([^"]+)"/)?.[1]
+  const inner = faviconSvg.match(/<svg\b[^>]*>([\s\S]*)<\/svg>/)?.[1]
+  if (!viewBox || !inner) {
+    throw new Error('favicon.svg has no viewBox or no content to embed.')
+  }
+  return `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="${viewBox}">${inner}</svg>`
 }
 
 function chipRow(startX, y, cw, ch, gap, fs) {
@@ -154,7 +152,7 @@ writeFileSync(
   renderToPng(smallSvg, 440),
 )
 
-console.log('Generated: og-image.png, apple-touch-icon.png, favicon-32.png,')
+console.log('Generated: og-image.png,')
 console.log(
   '           store-assets/promo-marquee-1400x560.png, store-assets/promo-small-440x280.png',
 )
