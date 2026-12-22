@@ -41,6 +41,8 @@ const CW = 470
 const CH = 600
 const px = CX + 28 // inner left
 const pr = CX + CW - 28 // inner right
+const SCORE_INSET = 20 // padding inside the Eco Score card
+const TILE_W = (pr - px - 16) / 2 // two carbon tiles, 16 apart, card width
 
 const subScores = [
   ['Carbon', 82],
@@ -50,14 +52,18 @@ const subScores = [
 ]
 const subScoreRows = subScores
   .map(([label, val], i) => {
+    // Inside the score card, with the same 20 px inset as the grade tile;
+    // the rows used to start and end on the card's border.
     const y = CY + 205 + i * 22
-    const trackX = px + 128
-    const trackW = 150
+    const left = px + SCORE_INSET
+    const right = pr - SCORE_INSET
+    const trackX = left + 120
+    const trackW = right - 36 - trackX
     return `
-      ${t(px, y, 13, C.sub, label)}
+      ${t(left, y, 13, C.sub, label)}
       <rect x="${trackX}" y="${y - 9}" width="${trackW}" height="6" rx="3" fill="${C.track}" />
       <rect x="${trackX}" y="${y - 9}" width="${(trackW * val) / 100}" height="6" rx="3" fill="${C.primary}" />
-      ${t(pr, y, 13, C.sub, String(val), { anchor: 'end' })}`
+      ${t(right, y, 13, C.sub, String(val), { anchor: 'end' })}`
   })
   .join('')
 
@@ -98,12 +104,12 @@ const card = `
   ${subScoreRows}
 
   <!-- carbon tiles -->
-  <rect x="${px}" y="${CY + 315}" width="195" height="78" rx="14" fill="#ffffff" stroke="${C.border}" />
+  <rect x="${px}" y="${CY + 315}" width="${TILE_W}" height="78" rx="14" fill="#ffffff" stroke="${C.border}" />
   ${t(px + 18, CY + 356, 24, C.text, '0.24 g', { w: 700 })}
   ${t(px + 18, CY + 378, 14, C.sub, 'CO&#8322; per view')}
-  <rect x="${px + 211}" y="${CY + 315}" width="195" height="78" rx="14" fill="#ffffff" stroke="${C.border}" />
-  ${t(px + 229, CY + 356, 24, C.text, '28.8 kg', { w: 700 })}
-  ${t(px + 229, CY + 378, 14, C.sub, 'CO&#8322; per year')}
+  <rect x="${px + TILE_W + 16}" y="${CY + 315}" width="${TILE_W}" height="78" rx="14" fill="#ffffff" stroke="${C.border}" />
+  ${t(px + TILE_W + 34, CY + 356, 24, C.text, '28.8 kg', { w: 700 })}
+  ${t(px + TILE_W + 34, CY + 378, 14, C.sub, 'CO&#8322; per year')}
 
   <!-- green hosting -->
   <circle cx="${px + 10}" cy="${CY + 425}" r="10" fill="${C.gradeA}" />
