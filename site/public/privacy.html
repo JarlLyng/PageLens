@@ -9,6 +9,8 @@
       content="Privacy policy for the PageLens Chrome extension."
     />
     <link rel="canonical" href="https://pagelens.iamjarl.com/privacy.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <style>
       :root {
         --primary: #a435d2;
@@ -40,15 +42,11 @@
         gap: 10px;
         margin-bottom: 32px;
       }
+      /* The app icon (#137); it brings its own ground and corners. */
       .logo {
+        display: block;
         width: 32px;
         height: 32px;
-        border-radius: 8px;
-        background: var(--primary);
-        color: #fff;
-        font-weight: 700;
-        display: grid;
-        place-items: center;
       }
       h1 {
         font-size: 2rem;
@@ -140,7 +138,7 @@
   <body>
     <main>
       <div class="brand">
-        <span class="logo">P</span>
+        <img class="logo" src="/favicon.svg" alt="" width="32" height="32" />
         <strong class="wordmark">PageLens</strong>
       </div>
 

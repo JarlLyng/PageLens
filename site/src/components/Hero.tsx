@@ -7,9 +7,8 @@ export function Hero() {
     <header className="border-b border-ij-border">
       <nav className="mx-auto flex max-w-content items-center justify-between px-6 py-5">
         <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-ij-sm bg-ij-primary font-bold text-ij-on-primary">
-            P
-          </span>
+          {/* The app icon, as the extension's popup shows it (#137). */}
+          <img src="/favicon.svg" alt="" width={32} height={32} />
           <span className="wordmark text-lg font-semibold">PageLens</span>
         </div>
         <div className="flex items-center gap-4 sm:gap-6">

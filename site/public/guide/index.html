@@ -127,15 +127,11 @@
         text-decoration: none;
         color: var(--text);
       }
+      /* The app icon (#137); it brings its own ground and corners. */
       .logo {
+        display: block;
         width: 30px;
         height: 30px;
-        border-radius: 8px;
-        background: var(--primary);
-        color: var(--on-primary);
-        font-weight: 700;
-        display: grid;
-        place-items: center;
       }
       .cta {
         background: var(--primary);
@@ -302,7 +298,7 @@
     <header class="site">
       <div class="bar">
         <a class="brand" href="/">
-          <span class="logo">P</span>
+          <img class="logo" src="/favicon.svg" alt="" width="30" height="30" />
           <strong class="wordmark">PageLens</strong>
         </a>
         <a class="cta" data-ij-store-link="nav" target="_blank" rel="noopener"
