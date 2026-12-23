@@ -21,6 +21,8 @@ export interface RawResourceEntry {
   transferSize: number
   encodedBodySize: number
   decodedBodySize: number
+  /** HTTP status; 0 or absent when the server hides it from the page. */
+  responseStatus?: number
 }
 
 /** Bytes for the main HTML document, from PerformanceNavigationTiming. */
@@ -42,6 +44,8 @@ export interface RawCollectorResult {
   resources: RawResourceEntry[]
   autoplayVideoCount: number
   collectedAt: number
+  /** When this document started loading; the same for every scan of one load. */
+  loadedAt: number
 }
 
 export interface ClassifiedResource {
@@ -66,6 +70,8 @@ export interface WeightBreakdown {
   thirdParty: CategoryWeight
   /** Bytes that were inferred rather than measured — drives the "estimated" UI flag. */
   estimatedBytes: number
+  /** Files reused from the browser's cache whose size it does not report. */
+  unsizedCount: number
 }
 
 export type HostingStatus = 'green' | 'unknown' | 'not-green'
@@ -130,6 +136,9 @@ export interface Recommendation {
 export interface AnalysisSnapshot {
   pageUrl: string
   collectedAt: number
+  loadedAt: number
+  /** The tab is in an incognito window; nothing about it may be stored. */
+  incognito: boolean
   scanMode: ScanMode
   weight: WeightBreakdown
   autoplayVideoCount: number
@@ -145,4 +154,50 @@ export interface AnalysisSnapshot {
    * the page is still on the route it loaded, or was just reloaded.
    */
   routeChangedFrom: string | null
+  /**
+   * Files the browser reused from an earlier visit without saying how large
+   * they are, so the page looks lighter than it is. 0 after a scan that
+   * reloaded the page past the cache.
+   */
+  unsizedFiles: number
 }
+
+/**
+ * One saved result. It holds what was measured, not the score or the CO₂:
+ * those are worked out again when shown, so an update to the carbon model or
+ * the thresholds never looks like a change in the page.
+ */
+export interface HistoryEntry {
+  at: number
+  loadedAt: number
+  mode: ScanMode
+  bytes: number
+  hosting: HostingStatus
+  bestPractices: number
+}
+
+/** Saved results per page (see pageKey), oldest first. */
+export type History = Record<string, HistoryEntry[]>
+
+/** A saved result with the figures the popup shows. */
+export interface HistoryPoint {
+  at: number
+  bytes: number
+  gramsPerView: number
+  score: number
+  hosting: HostingStatus
+}
+
+/** Why a scan is not saved, although history is on. */
+export type HistorySkipReason =
+  | 'incognito'
+  | 'several-views'
+  | 'cached-files'
+  | 'unsupported-address'
+  | 'failed'
+
+export type HistoryState =
+  | { status: 'off' }
+  | { status: 'skipped'; reason: HistorySkipReason }
+  /** This scan is the last point; the one before it is the previous result. */
+  | { status: 'saved'; points: HistoryPoint[] }

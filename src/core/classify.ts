@@ -35,8 +35,14 @@ export function resolveBytes(entry: RawResourceEntry): {
   bytes: number
   estimated: boolean
 } {
+  // A file the browser already had and only checked with the server (a 304)
+  // reports a transferSize of 300, whatever its size. The body size is then
+  // the real figure, and what a first-time visitor downloads.
   if (entry.transferSize > 0)
-    return { bytes: entry.transferSize, estimated: false }
+    return {
+      bytes: Math.max(entry.transferSize, entry.encodedBodySize),
+      estimated: false,
+    }
   // Cross-origin resources without Timing-Allow-Origin report transferSize 0;
   // approximate from the body sizes and mark the value as estimated.
   if (entry.encodedBodySize > 0)
@@ -44,6 +50,26 @@ export function resolveBytes(entry: RawResourceEntry): {
   if (entry.decodedBodySize > 0)
     return { bytes: entry.decodedBodySize, estimated: true }
   return { bytes: 0, estimated: false }
+}
+
+// What a page loads as a file, as opposed to fetch() and beacons, where an
+// empty answer is ordinary.
+const FILE_INITIATORS = new Set(['script', 'link', 'css', 'img', 'image'])
+
+/**
+ * Whether the browser reused this file from an earlier visit without telling
+ * its size. After checking a file with the server, Chrome sometimes reports
+ * the 300 bytes of headers and a body of 0; the file then counts as almost
+ * nothing.
+ */
+export function isUnsized(entry: RawResourceEntry): boolean {
+  return (
+    entry.transferSize > 0 &&
+    entry.encodedBodySize === 0 &&
+    entry.decodedBodySize === 0 &&
+    entry.responseStatus === 200 &&
+    FILE_INITIATORS.has(entry.initiatorType)
+  )
 }
 
 export function categorize(

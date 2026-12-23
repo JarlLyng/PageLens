@@ -16,6 +16,7 @@ import { routeChangedSinceLoad } from '@/core/route'
 import { computeEcoScore } from '@/core/score'
 import { collectPageResources } from '@/content/collector'
 import { checkGreenHosting } from '@/lib/greenweb'
+import { recordScan, turnOffHistory, turnOnHistory } from '@/lib/history'
 import { getMonthlyVisits, migrateSettingsFromSync } from '@/lib/settings'
 import type {
   AnalysisSnapshot,
@@ -23,7 +24,12 @@ import type {
   RawCollectorResult,
   ScanMode,
 } from '@/core/types'
-import type { PageLensRequest, PageLensResponse } from '@/lib/messaging'
+import type {
+  PageLensRequest,
+  PageLensResponse,
+  ScanRequest,
+  ScanResult,
+} from '@/lib/messaging'
 
 chrome.runtime.onInstalled.addListener((details) => {
   console.info('[PageLens] service worker installed:', details.reason)
@@ -51,6 +57,7 @@ function hostnameOf(url: string): string | null {
  * change to report.
  */
 async function buildSnapshot(
+  tabId: number,
   raw: RawCollectorResult,
   scanMode: ScanMode,
   coverage: CoverageSummary | null,
@@ -70,6 +77,7 @@ async function buildSnapshot(
     ? await checkGreenHosting(hostname)
     : { status: 'unknown' as const, hostedBy: null }
 
+  const { incognito } = await chrome.tabs.get(tabId)
   const monthlyVisits = await getMonthlyVisits()
   const carbon = estimateCarbon(
     weight.totalBytes,
@@ -87,6 +95,8 @@ async function buildSnapshot(
   return {
     pageUrl: raw.pageUrl,
     collectedAt: raw.collectedAt,
+    loadedAt: raw.loadedAt,
+    incognito,
     scanMode,
     weight,
     autoplayVideoCount: raw.autoplayVideoCount,
@@ -99,6 +109,7 @@ async function buildSnapshot(
       !freshLoad && routeChangedSinceLoad(raw.loadedUrl, raw.pageUrl)
         ? raw.loadedUrl
         : null,
+    unsizedFiles: freshLoad ? 0 : weight.unsizedCount,
   }
 }
 
@@ -112,7 +123,7 @@ async function quickScan(
   })
   const raw = injection?.result
   if (!raw) throw new Error('Collector returned no data for this tab.')
-  return buildSnapshot(raw, 'quick', null, freshLoad)
+  return buildSnapshot(tabId, raw, 'quick', null, freshLoad)
 }
 
 const RELOAD_TIMEOUT_MS = 15_000
@@ -137,12 +148,14 @@ function waitForLoad(tabId: number): Promise<void> {
 
 /**
  * Reload the tab and quick-scan the fresh load, so a single-page app's current
- * view is measured on its own (#8). The activeTab grant from the toolbar click
+ * view is measured on its own (#8). It goes past the cache, as the deep scan
+ * does: a plain reload reuses files the browser has, and those can report 300
+ * bytes instead of their size. The activeTab grant from the toolbar click
  * survives the reload; no further permission is needed.
  */
 async function reloadAndScan(tabId: number): Promise<AnalysisSnapshot> {
   const loaded = waitForLoad(tabId)
-  await chrome.tabs.reload(tabId)
+  await chrome.tabs.reload(tabId, { bypassCache: true })
   await loaded
   // Let late and lazy resources land, as the deep scan does.
   await new Promise((resolve) => setTimeout(resolve, RELOAD_SETTLE_MS))
@@ -158,6 +171,7 @@ async function deepScan(tabId: number): Promise<AnalysisSnapshot> {
   const { runDeepScan } = await import('./deep-scan')
   const { raw, scripts, cssRules, cssSheets } = await runDeepScan(tabId)
   return buildSnapshot(
+    tabId,
     raw,
     'deep',
     combineCoverage(scripts, cssRules, cssSheets),
@@ -165,28 +179,51 @@ async function deepScan(tabId: number): Promise<AnalysisSnapshot> {
   )
 }
 
+function runScan(request: ScanRequest): Promise<AnalysisSnapshot> {
+  switch (request.type) {
+    case 'ANALYZE':
+      return quickScan(request.tabId)
+    case 'RELOAD_SCAN':
+      return reloadAndScan(request.tabId)
+    case 'DEEP_SCAN':
+      return deepScan(request.tabId)
+  }
+}
+
+async function scan(request: ScanRequest): Promise<ScanResult> {
+  const snapshot = await runScan(request)
+  return { snapshot, history: await recordScan(snapshot) }
+}
+
+function handle(request: PageLensRequest): Promise<unknown> | null {
+  switch (request.type) {
+    case 'ANALYZE':
+    case 'RELOAD_SCAN':
+    case 'DEEP_SCAN':
+      return scan(request)
+    case 'HISTORY_ON':
+      return turnOnHistory(request.snapshot)
+    case 'HISTORY_OFF':
+      return turnOffHistory()
+    default:
+      return null
+  }
+}
+
 chrome.runtime.onMessage.addListener(
   (request: PageLensRequest, _sender, sendResponse) => {
-    const work =
-      request.type === 'DEEP_SCAN' && !__STORE_BUILD__
-        ? deepScan(request.tabId)
-        : request.type === 'ANALYZE'
-          ? quickScan(request.tabId)
-          : request.type === 'RELOAD_SCAN'
-            ? reloadAndScan(request.tabId)
-            : null
-
+    const work = handle(request)
     if (!work) return undefined
 
     work
       .then((data) =>
-        sendResponse({ ok: true, data } satisfies PageLensResponse),
+        sendResponse({ ok: true, data } satisfies PageLensResponse<unknown>),
       )
       .catch((err: unknown) =>
         sendResponse({
           ok: false,
           error: err instanceof Error ? err.message : 'Analysis failed.',
-        } satisfies PageLensResponse),
+        } satisfies PageLensResponse<unknown>),
       )
 
     // Keep the message channel open for the async response.

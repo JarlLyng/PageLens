@@ -73,8 +73,8 @@ The published store build leaves the deep scan out entirely: see section 6.
    recommendations → green-hosting check → CO₂ → Eco Score.
 4. The worker returns an `AnalysisSnapshot` and the popup renders it.
 
-Nothing about the scan is stored. A result lives in the popup until it closes;
-there is no history.
+A result lives in the popup until it closes. It is stored only if the user has
+turned on **Compare with last time** (section 7).
 
 **Why the worker owns the work:** the popup can close at any moment, which
 would kill an in-flight `fetch` or a deep scan, and the debugger is driven from
@@ -98,6 +98,7 @@ src/
     recommendations.ts     rule engine + best-practices sub-score
     coverage.ts            JS and CSS coverage → unused bytes (deep scan)
     route.ts               single-page app route change since load
+    history.ts             saved results: page key, limits, comparison
     constants.ts           thresholds, weights, limits
     format.ts              bytes, grams, percentages
   background/
@@ -108,6 +109,7 @@ src/
     messaging.ts           typed popup ↔ worker protocol
     greenweb.ts            Green Web Foundation client + cache
     settings.ts            monthly visits, in storage.local
+    history.ts             saved results, in storage.local, off by default
     format.ts              re-export of core/format for the UI
   popup/                   React UI (index.html, App.tsx, components/, hooks/)
 tests/                     vitest suites
@@ -204,6 +206,20 @@ All in `chrome.storage.local`, on the device:
 - `gwf:<hostname>`, the greencheck result, for `GWF_CACHE_TTL_MS`
   ([`lib/greenweb.ts`](../src/lib/greenweb.ts)). A failed lookup is
   "unknown" and is not cached.
+- `historyEnabled` and `history`, the saved results
+  ([`lib/history.ts`](../src/lib/history.ts), #5). Written only after the user
+  turns it on; turning it off deletes both. Only the worker writes them, one
+  change at a time.
+  - **Key:** origin, path and hash route (`pageKey`). The query is left out
+    because it can hold personal data, so pages that differ only in the query
+    share their results.
+  - **Value:** what was measured (bytes, hosting, best practices), not the
+    score or the CO₂. Those are worked out when shown, so a new carbon model or
+    threshold never looks like a change in the page.
+  - **Not saved:** incognito windows, scans that cover several views of a
+    single-page app, and scans where cached files hide their size. Opening the
+    popup again on the same load replaces that load's result. Quick and deep
+    scans are never compared with each other.
 
 ---
 
@@ -211,15 +227,18 @@ All in `chrome.storage.local`, on the device:
 
 - **Cross-origin bytes in the quick scan** are estimated where the server sends
   no Timing-Allow-Origin. The deep scan measures them exactly.
+- **Cached files.** A file the browser only checks with the server (a 304)
+  reports a `transferSize` of 300, whatever its size. `resolveBytes` then uses
+  the body size. Chrome sometimes reports that as 0 too (seen for scripts
+  reused on a reload); `isUnsized` finds those, and the popup offers a reload.
 - **One load, one snapshot.** Resource Timing keeps everything since the
   document loaded, so after a single-page app changes route the quick scan
   covers every view since then. The worker compares the document's URL (the
   navigation entry) with the current one (`core/route.ts`: path, or a hash
   route; not an anchor or a query) and the popup says so, with **Reload and
-  measure this view**: `RELOAD_SCAN` reloads the tab, waits for the load and a
+  measure this view**: `RELOAD_SCAN` reloads the tab past the cache, waits for the load and a
   short settle, and quick-scans. The activeTab grant survives the reload, so
   it needs no new permission. A scan that reloaded the page itself (this one,
   or the deep scan) reports no route change, even if the app redirects on the
   client while loading (#8).
-- **No history or export yet.** Compare across visits (#5) and PDF export (#6)
-  are on the roadmap.
+- **No export yet.** PDF export (#6) is on the roadmap.

@@ -39,6 +39,10 @@ export const DEFAULT_MONTHLY_VISITS = 10_000
 /** Green Web Foundation greencheck cache lifetime. */
 export const GWF_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
 
+/** Saved results: per page, and how many pages. The oldest go first. */
+export const HISTORY_MAX_PER_PAGE = 20
+export const HISTORY_MAX_PAGES = 100
+
 // --- Recommendation rule thresholds ---
 export const OVERSIZED_IMAGE_BYTES = 500 * 1024 // single image
 export const LARGE_GIF_BYTES = 500 * 1024 // animated GIF candidate

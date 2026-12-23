@@ -31,6 +31,13 @@ export function Methodology() {
             to reload, so the figures cover this view alone.
           </li>
           <li>
+            <strong>Compare with last time</strong> is off until you turn it on.
+            It compares results for the same address, ignoring anything after a
+            &ldquo;?&rdquo;. Pages load a little differently each time, and
+            images further down count once you have scrolled to them, so small
+            differences mean little.
+          </li>
+          <li>
             <strong>Eco Score</strong> blends carbon (40%), page weight (30%),
             green hosting (15%) and best practices (15%) into 0&ndash;100 and an
             A&ndash;F grade.

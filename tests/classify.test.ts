@@ -3,6 +3,7 @@ import {
   categorize,
   classifyResource,
   isThirdParty,
+  isUnsized,
   resolveBytes,
 } from '@/core/classify'
 
@@ -40,6 +41,18 @@ describe('resolveBytes', () => {
     ).toEqual({ bytes: 100, estimated: false })
   })
 
+  // Measured in Chrome: a reload that answers 304 reports transferSize 300.
+  it('counts the body of a cached file the server only confirmed', () => {
+    expect(
+      resolveBytes({
+        ...base,
+        transferSize: 300,
+        encodedBodySize: 22_149,
+        decodedBodySize: 22_149,
+      }),
+    ).toEqual({ bytes: 22_149, estimated: false })
+  })
+
   it('falls back to encodedBodySize and marks estimated', () => {
     expect(
       resolveBytes({
@@ -60,6 +73,38 @@ describe('resolveBytes', () => {
         decodedBodySize: 0,
       }),
     ).toEqual({ bytes: 0, estimated: false })
+  })
+})
+
+describe('isUnsized', () => {
+  // Measured in Chrome: a script confirmed with a 304 on reload.
+  const confirmed = {
+    url: 'https://x.com/app.js',
+    initiatorType: 'script',
+    transferSize: 300,
+    encodedBodySize: 0,
+    decodedBodySize: 0,
+    responseStatus: 200,
+  }
+
+  it('finds a cached file that hides its size', () => {
+    expect(isUnsized(confirmed)).toBe(true)
+  })
+
+  it('leaves files with a size alone', () => {
+    expect(isUnsized({ ...confirmed, encodedBodySize: 400_002 })).toBe(false)
+  })
+
+  it('leaves cross-origin files that hide everything alone', () => {
+    expect(
+      isUnsized({ ...confirmed, transferSize: 0, responseStatus: 0 }),
+    ).toBe(false)
+  })
+
+  it('leaves empty answers alone: beacons, fetch() and 204', () => {
+    expect(isUnsized({ ...confirmed, initiatorType: 'beacon' })).toBe(false)
+    expect(isUnsized({ ...confirmed, initiatorType: 'fetch' })).toBe(false)
+    expect(isUnsized({ ...confirmed, responseStatus: 204 })).toBe(false)
   })
 })
 

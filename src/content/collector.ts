@@ -16,6 +16,7 @@ export function collectPageResources(): RawCollectorResult {
       transferSize: r.transferSize ?? 0,
       encodedBodySize: r.encodedBodySize ?? 0,
       decodedBodySize: r.decodedBodySize ?? 0,
+      responseStatus: r.responseStatus ?? 0,
     }
   })
 
@@ -39,5 +40,6 @@ export function collectPageResources(): RawCollectorResult {
     resources,
     autoplayVideoCount,
     collectedAt: Date.now(),
+    loadedAt: Math.round(performance.timeOrigin),
   }
 }

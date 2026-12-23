@@ -194,6 +194,8 @@ export async function runDeepScan(tabId: number): Promise<DeepScanRaw> {
       resources,
       autoplayVideoCount: pageInfo.autoplay ?? 0,
       collectedAt: Date.now(),
+      // The scan reloaded the page, so each one is a load of its own.
+      loadedAt: Date.now(),
     }
 
     return {

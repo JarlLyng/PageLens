@@ -79,6 +79,13 @@ here. This public repo keeps only code, normal OSS docs, and the marketing site.
   coverage + CSS rule-usage). Not in the published store build.
 - **Configurable monthly visits** for the yearly carbon projection (stored on
   the device via `chrome.storage.local`).
+- **Compare with last time** (#5, off by default): saves each result in
+  `chrome.storage.local` and shows the change in score, weight and CO₂ since
+  the same page was last measured, plus a score line from three results on.
+  Keyed by origin and path (never the query); nothing from incognito; turning
+  it off deletes everything.
+- **Cached files notice:** when the browser reuses files without reporting
+  their size, the popup says so and offers a reload past the cache.
 - **Send feedback** link at the bottom of the popup: a `mailto:` to
   `support@iamjarl.com` with only the version in the subject — no page URL.
 - **Single-page app notice** (#8): when the page has changed route since its
@@ -89,7 +96,7 @@ here. This public repo keeps only code, normal OSS docs, and the marketing site.
 ### Features that do NOT exist (common hallucination targets)
 
 - No accounts, login, or cloud sync.
-- No history / compare-across-visits or trend graphs (yet — roadmap).
+- No list or overview of saved results across pages, and no export of them.
 - No PDF export (yet — roadmap).
 - No automatic re-scan on SPA route changes: the popup only detects one and
   offers a reload.

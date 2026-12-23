@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { sendMessage } from '@/lib/messaging'
-import type { AnalysisSnapshot } from '@/core/types'
+import type { AnalysisSnapshot, HistoryState } from '@/core/types'
 
 export type AnalysisState =
   | { status: 'loading'; detail?: string }
-  | { status: 'ready'; snapshot: AnalysisSnapshot }
+  | { status: 'ready'; snapshot: AnalysisSnapshot; history: HistoryState }
   | { status: 'error'; message: string }
 
 const UNSCRIPTABLE =
@@ -50,7 +50,7 @@ export function useAnalysis() {
           tabId: target.tabId,
         })
         if (!response.ok) throw new Error(response.error)
-        setState({ status: 'ready', snapshot: response.data })
+        setState({ status: 'ready', ...response.data })
       } catch (err: unknown) {
         setState({
           status: 'error',
@@ -68,5 +68,21 @@ export function useAnalysis() {
   const runDeepScan = useCallback(() => void run('deep'), [run])
   const reloadAndScan = useCallback(() => void run('reload'), [run])
 
-  return { state, runDeepScan, reloadAndScan }
+  const setHistory = useCallback(
+    async (snapshot: AnalysisSnapshot, on: boolean) => {
+      const response = await sendMessage(
+        on ? { type: 'HISTORY_ON', snapshot } : { type: 'HISTORY_OFF' },
+      )
+      if (!response.ok) throw new Error(response.error)
+      const history = response.data
+      setState((current) =>
+        current.status === 'ready' && current.snapshot === snapshot
+          ? { ...current, history }
+          : current,
+      )
+    },
+    [],
+  )
+
+  return { state, runDeepScan, reloadAndScan, setHistory }
 }

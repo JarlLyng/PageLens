@@ -8,6 +8,8 @@ import { Recommendations } from './components/Recommendations'
 import { Methodology } from './components/Methodology'
 import { ScanModeBar } from './components/ScanModeBar'
 import { RouteChangeNotice } from './components/RouteChangeNotice'
+import { CachedFilesNotice } from './components/CachedFilesNotice'
+import { HistoryCard } from './components/HistoryCard'
 import { FeedbackLink } from './components/FeedbackLink'
 import { setMonthlyVisits } from '@/lib/settings'
 
@@ -30,7 +32,7 @@ function LoadingSkeleton() {
 }
 
 export function App() {
-  const { state, runDeepScan, reloadAndScan } = useAnalysis()
+  const { state, runDeepScan, reloadAndScan, setHistory } = useAnalysis()
   const [visits, setVisits] = useState<number | null>(null)
 
   // Seed the visits control from the analyzed snapshot once it arrives.
@@ -82,14 +84,27 @@ export function App() {
             coverage={state.snapshot.coverage}
             onDeepScan={__STORE_BUILD__ ? undefined : runDeepScan}
           />
-          {state.snapshot.routeChangedFrom && (
+          {/* One notice at a time: the reload in either one settles both. */}
+          {state.snapshot.routeChangedFrom ? (
             <RouteChangeNotice
               loadedUrl={state.snapshot.routeChangedFrom}
               currentUrl={state.snapshot.pageUrl}
               onReload={reloadAndScan}
             />
+          ) : (
+            state.snapshot.unsizedFiles > 0 && (
+              <CachedFilesNotice
+                count={state.snapshot.unsizedFiles}
+                onReload={reloadAndScan}
+              />
+            )
           )}
           <EcoScoreCard score={state.snapshot.score} />
+          <HistoryCard
+            history={state.history}
+            onTurnOn={() => setHistory(state.snapshot, true)}
+            onTurnOff={() => setHistory(state.snapshot, false)}
+          />
           <CarbonEstimateCard
             gramsPerView={state.snapshot.carbon.gramsPerView}
             monthlyVisits={visits ?? state.snapshot.carbon.monthlyVisits}

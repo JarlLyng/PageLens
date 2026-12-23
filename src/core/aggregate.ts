@@ -1,4 +1,4 @@
-import { classifyResource, resolveBytes } from './classify'
+import { classifyResource, isUnsized, resolveBytes } from './classify'
 import {
   RESOURCE_CATEGORIES,
   type RawCollectorResult,
@@ -28,6 +28,7 @@ export function aggregateWeight(raw: RawCollectorResult): WeightBreakdown {
   let totalBytes = 0
   let estimatedBytes = 0
   let resourceCount = 0
+  let unsizedCount = 0
 
   // Main document (HTML).
   if (raw.navigation) {
@@ -49,6 +50,7 @@ export function aggregateWeight(raw: RawCollectorResult): WeightBreakdown {
     byCategory[resource.category].count += 1
     totalBytes += resource.bytes
     resourceCount += 1
+    if (isUnsized(entry)) unsizedCount += 1
     if (resource.estimated) estimatedBytes += resource.bytes
     if (resource.thirdParty) {
       thirdParty.bytes += resource.bytes
@@ -56,5 +58,12 @@ export function aggregateWeight(raw: RawCollectorResult): WeightBreakdown {
     }
   }
 
-  return { totalBytes, resourceCount, byCategory, thirdParty, estimatedBytes }
+  return {
+    totalBytes,
+    resourceCount,
+    byCategory,
+    thirdParty,
+    estimatedBytes,
+    unsizedCount,
+  }
 }
