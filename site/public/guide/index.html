@@ -13,7 +13,18 @@
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#A435D2" />
+    <!-- The site's own ground, which follows the visitor's light or dark
+         setting; not the old icon's purple (#137). -->
+    <meta
+      name="theme-color"
+      content="#FFFFFF"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#000000"
+      media="(prefers-color-scheme: dark)"
+    />
 
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://pagelens.iamjarl.com/guide/" />
@@ -116,15 +127,11 @@
         text-decoration: none;
         color: var(--text);
       }
+      /* The app icon (#137); it brings its own ground and corners. */
       .logo {
+        display: block;
         width: 30px;
         height: 30px;
-        border-radius: 8px;
-        background: var(--primary);
-        color: var(--on-primary);
-        font-weight: 700;
-        display: grid;
-        place-items: center;
       }
       .cta {
         background: var(--primary);
@@ -291,7 +298,7 @@
     <header class="site">
       <div class="bar">
         <a class="brand" href="/">
-          <span class="logo">P</span>
+          <img class="logo" src="/favicon.svg" alt="" width="30" height="30" />
           <strong class="wordmark">PageLens</strong>
         </a>
         <a class="cta" data-ij-store-link="nav" target="_blank" rel="noopener"

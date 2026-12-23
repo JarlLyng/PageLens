@@ -83,6 +83,25 @@ Google has accepted the authentication, so it is not a credentials problem.
 > submits_ with no human in the loop, and nothing in it ever loads the
 > extension.
 
+## The store page's icon and pictures
+
+The icon on the store page does **not** come from the zip. A new version changes
+the icon in Chrome (toolbar, `chrome://extensions`) and nothing on the store
+page. With 1.3.1 the store page kept the old icon until a new one was uploaded
+by hand.
+
+In the Developer Dashboard, under **Store listing → Graphic assets**:
+
+- **Store icon:** `public/icons/icon128.png`
+- **Screenshots:** `store-assets/screenshot-*-1280x800.png`
+- **Promo tiles:** `store-assets/promo-small-440x280.png` and
+  `store-assets/promo-marquee-1400x560.png`
+
+Then **Submit for review**. The change goes through review like a version does,
+and it needs no new version number. The publish workflow's `check` shows
+`PENDING_REVIEW` while it waits, but not which pictures are in it, so look at
+the store page afterwards.
+
 ## Notes
 
 - Review time varies; the minimal permission set (no `debugger`) should keep it
