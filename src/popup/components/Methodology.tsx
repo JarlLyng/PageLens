@@ -12,9 +12,9 @@ export function Methodology() {
         <ul className="flex list-disc flex-col gap-1 pl-4">
           <li>
             <strong>Page weight</strong> comes from the browser&rsquo;s Resource
-            Timing API. Cross-origin files without timing headers report no
-            transfer size, so those bytes are approximated and marked
-            &ldquo;estimated&rdquo;.
+            Timing API. Files from other servers often hide their size from it.
+            They are missing from the total, and PageLens says how many there
+            are.
           </li>
           <li>
             <strong>Carbon</strong> uses CO2.js (Sustainable Web Design model)

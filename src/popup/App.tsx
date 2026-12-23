@@ -82,6 +82,7 @@ export function App() {
           <ScanModeBar
             scanMode={state.snapshot.scanMode}
             coverage={state.snapshot.coverage}
+            hiddenFiles={state.snapshot.hiddenFiles}
             onDeepScan={__STORE_BUILD__ ? undefined : runDeepScan}
           />
           {/* One notice at a time: the reload in either one settles both. */}
@@ -111,7 +112,10 @@ export function App() {
             onVisitsChange={handleVisitsChange}
           />
           <HostingBadge hosting={state.snapshot.hosting} />
-          <WeightBreakdownView weight={state.snapshot.weight} />
+          <WeightBreakdownView
+            weight={state.snapshot.weight}
+            hiddenFiles={state.snapshot.hiddenFiles}
+          />
           <Recommendations items={state.snapshot.recommendations} />
           <Methodology />
         </>

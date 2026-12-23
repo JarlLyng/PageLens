@@ -21,6 +21,10 @@ All notable changes to PageLens are documented here. The format is based on
   only checked with the server, counted as 300 bytes. PageLens now counts its
   real size. When the browser doesn't report the size at all, the popup says so
   and offers **Reload and measure everything**.
+- **Files from other servers that hide their size** were left out of the page
+  weight without a word, while the popup called some bytes "estimated" (#140).
+  It now says how many files are not counted, and no longer calls the page's
+  own cached files estimated.
 - "Reload and measure this view" now reloads past the browser's cache, so every
   file is counted.
 

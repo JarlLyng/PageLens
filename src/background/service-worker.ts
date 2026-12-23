@@ -110,6 +110,7 @@ async function buildSnapshot(
         ? raw.loadedUrl
         : null,
     unsizedFiles: freshLoad ? 0 : weight.unsizedCount,
+    hiddenFiles: scanMode === 'deep' ? 0 : weight.hiddenCount,
   }
 }
 

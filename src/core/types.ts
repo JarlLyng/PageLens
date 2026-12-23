@@ -52,8 +52,6 @@ export interface ClassifiedResource {
   url: string
   category: ResourceCategory
   bytes: number
-  /** True when bytes were inferred (e.g. cross-origin transferSize was 0). */
-  estimated: boolean
   thirdParty: boolean
 }
 
@@ -68,8 +66,8 @@ export interface WeightBreakdown {
   resourceCount: number
   byCategory: Record<ResourceCategory, CategoryWeight>
   thirdParty: CategoryWeight
-  /** Bytes that were inferred rather than measured — drives the "estimated" UI flag. */
-  estimatedBytes: number
+  /** Files from other origins that don't show their size; they count as 0. */
+  hiddenCount: number
   /** Files reused from the browser's cache whose size it does not report. */
   unsizedCount: number
 }
@@ -160,6 +158,11 @@ export interface AnalysisSnapshot {
    * reloaded the page past the cache.
    */
   unsizedFiles: number
+  /**
+   * Files from other servers that hide their size and are missing from the
+   * weight. 0 for a deep scan, which sees them all.
+   */
+  hiddenFiles: number
 }
 
 /**

@@ -26,13 +26,21 @@ const raw: RawCollectorResult = {
       encodedBodySize: 7_000,
       decodedBodySize: 30_000,
     },
-    // Cross-origin image with no transferSize → estimated from encodedBodySize.
+    // Read from the cache: nothing came over the network, but the size shows.
     {
       url: 'https://cdn.other.com/hero.jpg',
       initiatorType: 'img',
       transferSize: 0,
       encodedBodySize: 200_000,
       decodedBodySize: 200_000,
+    },
+    // Another origin that hides its sizes.
+    {
+      url: 'https://ads.example.net/ad.js',
+      initiatorType: 'script',
+      transferSize: 0,
+      encodedBodySize: 0,
+      decodedBodySize: 0,
     },
   ],
 }
@@ -46,15 +54,15 @@ describe('aggregateWeight', () => {
 
   it('sums totals across document + resources', () => {
     expect(w.totalBytes).toBe(10_000 + 50_000 + 8_000 + 200_000)
-    expect(w.resourceCount).toBe(4)
+    expect(w.resourceCount).toBe(5)
   })
 
   it('tracks third-party bytes separately', () => {
-    expect(w.thirdParty).toEqual({ bytes: 200_000, count: 1 })
+    expect(w.thirdParty).toEqual({ bytes: 200_000, count: 2 })
   })
 
-  it('reports estimated bytes for cross-origin resources', () => {
-    expect(w.estimatedBytes).toBe(200_000)
+  it('counts the files that hide their size', () => {
+    expect(w.hiddenCount).toBe(1)
   })
 
   it('categorizes js and css', () => {

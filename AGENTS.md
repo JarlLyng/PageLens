@@ -84,6 +84,9 @@ here. This public repo keeps only code, normal OSS docs, and the marketing site.
   the same page was last measured, plus a score line from three results on.
   Keyed by origin and path (never the query); nothing from incognito; turning
   it off deletes everything.
+- **Files not counted:** the quick scan can't see the size of files from other
+  servers without a Timing-Allow-Origin header. They count as 0 bytes, and the
+  popup says how many there are. Nothing is estimated in their place.
 - **Cached files notice:** when the browser reuses files without reporting
   their size, the popup says so and offers a reload past the cache.
 - **Send feedback** link at the bottom of the popup: a `mailto:` to

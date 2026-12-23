@@ -26,7 +26,8 @@ function emptyWeight(
     resourceCount: 0,
     byCategory,
     thirdParty: { bytes: 0, count: 0 },
-    estimatedBytes: 0,
+    hiddenCount: 0,
+    unsizedCount: 0,
   }
 }
 
@@ -49,7 +50,6 @@ describe('generateRecommendations', () => {
           url: 'https://x.com/hero.jpg',
           category: 'image',
           bytes: 900 * 1024,
-          estimated: false,
           thirdParty: false,
         },
       ],
@@ -66,7 +66,6 @@ describe('generateRecommendations', () => {
           url: 'https://x.com/loop.gif',
           category: 'image',
           bytes: 800 * 1024,
-          estimated: false,
           thirdParty: false,
         },
       ],
@@ -80,7 +79,6 @@ describe('generateRecommendations', () => {
       url: `https://cdn${i}.other.com/a.js`,
       category: 'js' as const,
       bytes: 10_000,
-      estimated: false,
       thirdParty: true,
     }))
     const recs = generateRecommendations({ ...CLEAN, resources })

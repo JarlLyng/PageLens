@@ -39,8 +39,8 @@ export function HowItWorks() {
         <p className="mt-12 max-w-2xl rounded-ij-md border border-ij-border bg-ij-bg p-4 text-sm text-ij-text-secondary">
           PageLens gives an{' '}
           <strong className="text-ij-text">actionable estimate</strong>, not an
-          exact measurement. It’s transparent about its methodology and clearly
-          flags any figure it has to approximate.
+          exact measurement. It’s open about its methodology and says how many
+          files it could not count.
         </p>
       </div>
     </section>

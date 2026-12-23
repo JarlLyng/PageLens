@@ -30,46 +30,64 @@ const INITIATOR_CATEGORY: Record<string, ResourceCategory> = {
   font: 'font',
 }
 
-/** Pick the most trustworthy byte count, falling back when transferSize is 0. */
-export function resolveBytes(entry: RawResourceEntry): {
-  bytes: number
-  estimated: boolean
-} {
-  // A file the browser already had and only checked with the server (a 304)
-  // reports a transferSize of 300, whatever its size. The body size is then
-  // the real figure, and what a first-time visitor downloads.
-  if (entry.transferSize > 0)
-    return {
-      bytes: Math.max(entry.transferSize, entry.encodedBodySize),
-      estimated: false,
-    }
-  // Cross-origin resources without Timing-Allow-Origin report transferSize 0;
-  // approximate from the body sizes and mark the value as estimated.
-  if (entry.encodedBodySize > 0)
-    return { bytes: entry.encodedBodySize, estimated: true }
-  if (entry.decodedBodySize > 0)
-    return { bytes: entry.decodedBodySize, estimated: true }
-  return { bytes: 0, estimated: false }
+/**
+ * The bytes a first-time visitor downloads for this file, as far as the
+ * browser tells. transferSize is what came over the network now: 0 for a file
+ * read from the cache, and 300 for one the browser only checked with the
+ * server (a 304). The body size is then the real figure.
+ */
+export function resolveBytes(
+  entry: Pick<RawResourceEntry, 'transferSize' | 'encodedBodySize'>,
+): number {
+  return Math.max(entry.transferSize, entry.encodedBodySize)
 }
 
-// What a page loads as a file, as opposed to fetch() and beacons, where an
-// empty answer is ordinary.
-const FILE_INITIATORS = new Set(['script', 'link', 'css', 'img', 'image'])
+function hasNoBody(entry: RawResourceEntry): boolean {
+  return entry.encodedBodySize === 0 && entry.decodedBodySize === 0
+}
 
 /**
  * Whether the browser reused this file from an earlier visit without telling
  * its size. After checking a file with the server, Chrome sometimes reports
  * the 300 bytes of headers and a body of 0; the file then counts as almost
  * nothing.
+ *
+ * Only for what a page loads as a file: an empty answer to fetch() or a beacon
+ * is ordinary. Chrome shows no status for another origin's files, and an empty
+ * image from there is usually a tracking pixel, so those are left out.
  */
 export function isUnsized(entry: RawResourceEntry): boolean {
-  return (
-    entry.transferSize > 0 &&
-    entry.encodedBodySize === 0 &&
-    entry.decodedBodySize === 0 &&
-    entry.responseStatus === 200 &&
-    FILE_INITIATORS.has(entry.initiatorType)
-  )
+  if (entry.transferSize === 0 || !hasNoBody(entry)) return false
+  const isImage = ['img', 'image'].includes(entry.initiatorType)
+  if (entry.responseStatus === 200)
+    return isImage || CODE_INITIATORS.has(entry.initiatorType)
+  return !entry.responseStatus && CODE_INITIATORS.has(entry.initiatorType)
+}
+
+const CODE_INITIATORS = new Set(['script', 'link', 'css'])
+const REQUEST_INITIATORS = new Set(['fetch', 'xmlhttprequest', 'beacon'])
+
+/**
+ * Whether this file comes from another origin that doesn't show its size: no
+ * Timing-Allow-Origin header, so every size is 0 (#140). Chrome reports a file
+ * that failed or was blocked the same way, so the count can include those.
+ */
+export function isHidden(entry: RawResourceEntry, pageUrl: string): boolean {
+  if (entry.transferSize > 0 || !hasNoBody(entry)) return false
+  let url: URL
+  try {
+    url = new URL(entry.url)
+    if (url.origin === new URL(pageUrl).origin) return false
+  } catch {
+    return false
+  }
+  // Not what other extensions add to the page.
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return false
+  // With CORS the status is visible: count what was answered with a body.
+  if (entry.responseStatus)
+    return entry.responseStatus >= 200 && entry.responseStatus < 204
+  // Without one, a request from a script is mostly a tracking ping.
+  return !REQUEST_INITIATORS.has(entry.initiatorType)
 }
 
 export function categorize(
@@ -116,12 +134,10 @@ export function classifyResource(
   entry: RawResourceEntry,
   pageUrl: string,
 ): ClassifiedResource {
-  const { bytes, estimated } = resolveBytes(entry)
   return {
     url: entry.url,
     category: categorize(entry.url, entry.initiatorType),
-    bytes,
-    estimated,
+    bytes: resolveBytes(entry),
     thirdParty: isThirdParty(entry.url, pageUrl),
   }
 }

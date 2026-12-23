@@ -17,21 +17,22 @@ distribution they produce is pinned by
 Everything else (weight, CO₂, score, recommendations) depends on how many bytes
 the page transferred. The browser offers three ways to find out:
 
-| Approach                                  | Byte accuracy                                                                                   | Permission cost                                                       | Needs reload |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------ |
-| **PerformanceResourceTiming** (injected)  | Good for same-origin and Timing-Allow-Origin hosts; `transferSize` is 0 for opaque cross-origin | `activeTab` + `scripting`, no banner                                  | No           |
-| **`chrome.debugger`** (DevTools Protocol) | Exact: real transferred bytes per response, plus JS and CSS coverage                            | `debugger`, which shows a "PageLens is debugging this browser" banner | Yes          |
-| **`chrome.webRequest`**                   | Poor: MV3 gives no reliable encoded sizes                                                       | `webRequest` + broad host permissions                                 | No           |
+| Approach                                  | Byte accuracy                                                                         | Permission cost                                                       | Needs reload |
+| ----------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------ |
+| **PerformanceResourceTiming** (injected)  | Good for same-origin and Timing-Allow-Origin hosts; every size is 0 for other origins | `activeTab` + `scripting`, no banner                                  | No           |
+| **`chrome.debugger`** (DevTools Protocol) | Exact: real transferred bytes per response, plus JS and CSS coverage                  | `debugger`, which shows a "PageLens is debugging this browser" banner | Yes          |
+| **`chrome.webRequest`**                   | Poor: MV3 gives no reliable encoded sizes                                             | `webRequest` + broad host permissions                                 | No           |
 
 PageLens uses the first two:
 
 - **Quick scan** (default). `chrome.scripting.executeScript` runs
   [`collectPageResources`](../src/content/collector.ts) in the page, which reads
   the resource and navigation timing entries and counts `<video autoplay>`. No
-  banner, no reload. Where a cross-origin `transferSize` is 0, the bytes fall
-  back to `encodedBodySize`, then `decodedBodySize`, and are counted as
-  **estimated** (`resolveBytes` in `core/classify.ts`); the popup says how much
-  of the total that is.
+  banner, no reload. A file counts at the larger of `transferSize` and
+  `encodedBodySize` (`resolveBytes` in `core/classify.ts`), so one read from
+  the cache counts at its real size. Another origin's file without a
+  Timing-Allow-Origin header reports 0 for every size: it is missing from the
+  total, and the popup says how many such files there are (`isHidden`).
 - **Deep scan** (opt-in, full build only).
   [`background/deep-scan.ts`](../src/background/deep-scan.ts) attaches the
   debugger, enables `Network`, `Page`, `Profiler` (precise coverage), `DOM` and
@@ -133,7 +134,7 @@ video | other`. The deep scan maps DevTools resource types to the same
 - **Weight** ([`core/aggregate.ts`](../src/core/aggregate.ts)): the main
   document comes from the navigation entry and counts as `html`; third-party
   bytes and count are tracked across categories (a script can be both `js` and
-  third party); estimated bytes are summed separately.
+  third party); files that hide their size are counted separately.
 
 ---
 
@@ -174,7 +175,8 @@ video | other`. The deep scan maps DevTools resource types to the same
   | `unused-css`            | deep only |
 
 **Honesty rule:** what a scan cannot measure is not shown as if it could. The
-quick scan never reports unused JS or CSS, and estimated bytes are labelled.
+quick scan never reports unused JS or CSS, and it says how
+many files are missing from the weight.
 
 ---
 
@@ -225,8 +227,10 @@ All in `chrome.storage.local`, on the device:
 
 ## 8. Limits
 
-- **Cross-origin bytes in the quick scan** are estimated where the server sends
-  no Timing-Allow-Origin. The deep scan measures them exactly.
+- **Files from other origins in the quick scan** are missing from the weight
+  when the server sends no Timing-Allow-Origin header, CORS or not (#140).
+  Chrome reports a failed or blocked file the same way, so the popup's count
+  can include those. The deep scan measures them exactly.
 - **Cached files.** A file the browser only checks with the server (a 304)
   reports a `transferSize` of 300, whatever its size. `resolveBytes` then uses
   the body size. Chrome sometimes reports that as 0 too (seen for scripts
