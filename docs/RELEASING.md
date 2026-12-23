@@ -70,6 +70,17 @@ The workflow type-checks, tests, builds the debugger-free store zip, and
 uploads + submits it for review. The version tag must match `package.json`
 (the workflow fails otherwise).
 
+**When the store page or the privacy answers change too**, everything has to go
+through one review, or the store can show old answers beside a new version. The
+API has no fields for them:
+
+1. Run the workflow by hand on the release branch with `mode: draft`. It uploads
+   the package without submitting it.
+2. In the Developer Dashboard, change the fields and press **Submit for review**.
+3. Run `mode: check`, and see the new version as `PENDING_REVIEW`.
+4. When the version is live, merge and push the tag. The workflow sees that the
+   store already has the version, and uploads nothing.
+
 **Checking authentication without releasing:** run the workflow manually from
 the Actions tab (**workflow_dispatch**). Its `mode` input defaults to `check`,
 which only asks the API for the item's status and changes nothing. `draft`

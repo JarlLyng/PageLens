@@ -3,7 +3,9 @@
 //
 //   node scripts/cws.mjs check             print the item's status, change nothing
 //   node scripts/cws.mjs draft <zip>       upload without submitting
-//   node scripts/cws.mjs publish <zip>     upload, then submit for review
+//   node scripts/cws.mjs publish <zip>     upload, then submit for review;
+//                                          does nothing if this version is
+//                                          already live or in review
 //
 // Reads ACCESS_TOKEN, PUBLISHER_ID and EXTENSION_ID from the environment. The
 // workflow gets the access token from Google through GitHub's OIDC token
@@ -66,6 +68,30 @@ async function main() {
   }
 
   if (!zip || !fs.existsSync(zip)) throw new Error(`Zip not found: ${zip}`)
+
+  // A version whose store page changes too is submitted in the dashboard and
+  // tagged once it is live (docs/RELEASING.md). The store refuses a version it
+  // already has, so the tag must not upload it again.
+  if (mode === 'publish') {
+    const { version } = JSON.parse(fs.readFileSync('package.json', 'utf8'))
+    const s = await status()
+    for (const revision of [
+      s.publishedItemRevisionStatus,
+      s.submittedItemRevisionStatus,
+    ]) {
+      const versions = revision?.distributionChannels ?? []
+      if (
+        ['PUBLISHED', 'STAGED', 'PENDING_REVIEW'].includes(revision?.state) &&
+        versions.some((channel) => channel.crxVersion === version)
+      ) {
+        console.log(
+          `Version ${version} is already in the store (${revision.state}). Nothing was uploaded.`,
+        )
+        return
+      }
+    }
+  }
+
   console.log(`Uploading ${path.basename(zip)}`)
   const upload = await call('POST', `${ROOT}/upload/v2/${item}:upload`, token, {
     body: fs.readFileSync(zip),
