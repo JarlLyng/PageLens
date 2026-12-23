@@ -8,13 +8,21 @@ export function Hero() {
       <nav className="mx-auto flex max-w-content items-center justify-between px-6 py-5">
         <div className="flex items-center gap-2">
           {/* The app icon, as the extension's popup shows it (#137). */}
-          <img src="/favicon.svg" alt="" width={32} height={32} />
+          <img
+            src="/favicon.svg"
+            alt=""
+            width={32}
+            height={32}
+            className="shrink-0"
+          />
           <span className="wordmark text-lg font-semibold">PageLens</span>
         </div>
-        <div className="flex items-center gap-4 sm:gap-6">
+        <div className="flex items-center gap-3 sm:gap-6">
+          {/* Under 360px the link would run into the name. The page links to
+              the guide further down too. */}
           <a
             href="/guide/"
-            className="text-sm font-medium text-ij-text-secondary transition-colors hover:text-ij-text"
+            className="hidden min-[360px]:inline text-sm font-medium text-ij-text-secondary transition-colors hover:text-ij-text"
           >
             Guide
           </a>
@@ -30,7 +38,7 @@ export function Hero() {
             {...storeLink('nav')}
             target="_blank"
             rel="noopener"
-            className="whitespace-nowrap rounded-ij-md bg-ij-primary px-4 py-2 text-sm font-semibold text-ij-on-primary transition-colors hover:bg-ij-primary-hover"
+            className="whitespace-nowrap rounded-ij-md bg-ij-primary px-3 py-2 text-sm sm:px-4 font-semibold text-ij-on-primary transition-colors hover:bg-ij-primary-hover"
           >
             Add to Chrome
           </a>
