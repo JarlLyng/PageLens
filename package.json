@@ -15,6 +15,8 @@
     "build": "tsc --noEmit && vite build",
     "build:store": "tsc --noEmit && PAGELENS_STORE=1 vite build",
     "package:store": "npm run build:store && node scripts/check-store-build.mjs && cd dist-store && zip -qr ../pagelens-store.zip . && cd .. && echo 'Packaged → pagelens-store.zip'",
+    "build:safari": "tsc --noEmit && PAGELENS_STORE=1 PAGELENS_TARGET=safari vite build",
+    "package:safari": "npm run build:safari && node scripts/check-store-build.mjs dist-safari && cd dist-safari && rm -f ../pagelens-safari.zip && zip -qr ../pagelens-safari.zip . && cd .. && echo 'Packaged → pagelens-safari.zip'",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

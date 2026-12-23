@@ -6,10 +6,20 @@ const isStore = process.env.PAGELENS_STORE === '1'
 const permissions = ['activeTab', 'scripting', 'storage']
 if (!isStore) permissions.push('debugger')
 
+// Safari has no `debugger` API, so its build is always a store build too.
+// 16.4 is the first version with module service workers and with
+// PerformanceResourceTiming.transferSize, which the quick scan reads.
+const isSafari = process.env.PAGELENS_TARGET === 'safari'
+if (isSafari && !isStore) {
+  throw new Error('Build for Safari with PAGELENS_STORE=1.')
+}
+
 export default defineManifest({
   manifest_version: 3,
   name: 'PageLens',
-  description: pkg.description,
+  description: isSafari
+    ? 'Estimates the carbon footprint of the current page.'
+    : pkg.description,
   version: pkg.version,
   icons: {
     16: 'icons/icon16.png',
@@ -33,4 +43,7 @@ export default defineManifest({
   },
   permissions,
   host_permissions: ['https://api.thegreenwebfoundation.org/*'],
+  ...(isSafari && {
+    browser_specific_settings: { safari: { strict_min_version: '16.4' } },
+  }),
 })

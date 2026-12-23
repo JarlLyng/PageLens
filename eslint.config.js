@@ -11,6 +11,7 @@ export default tseslint.config(
       '.claude',
       'dist',
       'dist-store',
+      'dist-safari',
       'site/dist',
       'node_modules',
       'site/node_modules',

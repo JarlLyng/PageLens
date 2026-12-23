@@ -32,6 +32,25 @@ CI builds the extension but never loads it, so a change to the build chain
 (Vite, crxjs, a Manifest V3 field) can pass every check and still ship
 something Chrome refuses to run.
 
+## Try the Safari build (experimental)
+
+```bash
+npm run package:safari   # → dist-safari/ and pagelens-safari.zip
+```
+
+This is the store build (no `debugger`, no deep scan) with a Safari manifest,
+for Safari 16.4 or later. It is not published anywhere yet. To load it on a Mac:
+
+1. **Safari → Settings → Advanced** → turn on **Show features for web
+   developers**.
+2. **Settings → Developer → Add Temporary Extension…** → select `dist-safari/`
+   or the zip.
+3. **Settings → Extensions** → turn on PageLens, then open the popup on a
+   content-rich page.
+
+Safari removes a temporary extension when it quits or after 24 hours. No Xcode
+or Apple developer account is needed for this.
+
 ## Automated publishing (GitHub Actions)
 
 Updates publish automatically via
