@@ -45,6 +45,8 @@ detail, how to build and run it, how it is put together, and how to contribute.
 - **Page-weight breakdown:** transferred bytes by type (HTML, JS, CSS, images,
   fonts, video) and third-party share.
 - **Recommendations:** a prioritized list of what to fix first.
+- **Compare with last time (off by default):** saves your results on your
+  computer and shows what changed since you last measured the page.
 - **Deep scan (opt-in, dev build):** a DevTools-Protocol scan for exact transferred bytes
   and real unused JavaScript & CSS.
 

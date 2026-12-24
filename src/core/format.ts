@@ -26,3 +26,27 @@ export function percentOf(part: number, total: number): number {
   if (total <= 0) return 0
   return Math.round((part / total) * 100)
 }
+
+export interface Change {
+  before: string
+  after: string
+  /** The size of the change, without a sign; null when the figures read the same. */
+  amount: string | null
+  direction: 'up' | 'down' | 'same'
+}
+
+/** What changed between two figures, as the reader sees them. */
+export function describeChange(
+  before: number,
+  after: number,
+  format: (value: number) => string,
+): Change {
+  const texts = { before: format(before), after: format(after) }
+  if (texts.before === texts.after)
+    return { ...texts, amount: null, direction: 'same' }
+  return {
+    ...texts,
+    amount: format(Math.abs(after - before)),
+    direction: after > before ? 'up' : 'down',
+  }
+}

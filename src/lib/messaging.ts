@@ -1,4 +1,4 @@
-import type { AnalysisSnapshot } from '@/core/types'
+import type { AnalysisSnapshot, HistoryState } from '@/core/types'
 
 /** Popup → service worker request. */
 export interface AnalyzeRequest {
@@ -18,15 +18,36 @@ export interface ReloadScanRequest {
   tabId: number
 }
 
-export type PageLensRequest =
-  AnalyzeRequest | DeepScanRequest | ReloadScanRequest
+export type ScanRequest = AnalyzeRequest | DeepScanRequest | ReloadScanRequest
 
-export type PageLensResponse =
-  { ok: true; data: AnalysisSnapshot } | { ok: false; error: string }
+/** Turn history on, and save the result the popup is showing (#5). */
+export interface HistoryOnRequest {
+  type: 'HISTORY_ON'
+  snapshot: AnalysisSnapshot
+}
+
+/** Turn history off and delete everything it saved (#5). */
+export interface HistoryOffRequest {
+  type: 'HISTORY_OFF'
+}
+
+export type HistoryRequest = HistoryOnRequest | HistoryOffRequest
+
+export type PageLensRequest = ScanRequest | HistoryRequest
+
+export interface ScanResult {
+  snapshot: AnalysisSnapshot
+  history: HistoryState
+}
+
+export type PageLensResponse<T> =
+  { ok: true; data: T } | { ok: false; error: string }
 
 /** Typed wrapper around chrome.runtime.sendMessage for popup callers. */
-export async function sendMessage(
-  request: PageLensRequest,
-): Promise<PageLensResponse> {
-  return chrome.runtime.sendMessage(request) as Promise<PageLensResponse>
+export async function sendMessage<R extends PageLensRequest>(
+  request: R,
+): Promise<
+  PageLensResponse<R extends HistoryRequest ? HistoryState : ScanResult>
+> {
+  return chrome.runtime.sendMessage(request)
 }

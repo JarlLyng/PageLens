@@ -21,7 +21,13 @@ const CATEGORY_COLORS: Record<string, string> = {
   other: 'bg-slate-400',
 }
 
-export function WeightBreakdownView({ weight }: { weight: WeightBreakdown }) {
+interface Props {
+  weight: WeightBreakdown
+  /** Files from other servers that hide their size (#140). */
+  hiddenFiles: number
+}
+
+export function WeightBreakdownView({ weight, hiddenFiles }: Props) {
   const rows = RESOURCE_CATEGORIES.map((category) => ({
     category,
     ...weight.byCategory[category],
@@ -78,10 +84,11 @@ export function WeightBreakdownView({ weight }: { weight: WeightBreakdown }) {
         </div>
       </dl>
 
-      {weight.estimatedBytes > 0 && (
-        <p className="text-xs text-ij-text-tertiary">
-          ~{formatBytes(weight.estimatedBytes)} estimated (cross-origin
-          resources without timing headers).
+      {hiddenFiles > 0 && (
+        <p className="text-xs text-ij-text-secondary">
+          Not counted: {hiddenFiles === 1 ? '1 file' : `${hiddenFiles} files`}{' '}
+          from other servers that hide the size or were blocked. The page may be
+          heavier than this.
         </p>
       )}
     </section>

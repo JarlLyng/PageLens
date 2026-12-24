@@ -12,9 +12,9 @@ export function Methodology() {
         <ul className="flex list-disc flex-col gap-1 pl-4">
           <li>
             <strong>Page weight</strong> comes from the browser&rsquo;s Resource
-            Timing API. Cross-origin files without timing headers report no
-            transfer size, so those bytes are approximated and marked
-            &ldquo;estimated&rdquo;.
+            Timing API. Files from other servers often hide their size from it.
+            They are missing from the total, and PageLens says how many there
+            are.
           </li>
           <li>
             <strong>Carbon</strong> uses CO2.js (Sustainable Web Design model)
@@ -29,6 +29,13 @@ export function Methodology() {
             new page, and the browser keeps counting from the first load. If the
             page has changed route since it loaded, PageLens says so and offers
             to reload, so the figures cover this view alone.
+          </li>
+          <li>
+            <strong>Compare with last time</strong> is off until you turn it on.
+            It compares results for the same address, ignoring anything after a
+            &ldquo;?&rdquo;. Pages load a little differently each time, and
+            images further down count once you have scrolled to them, so small
+            differences mean little.
           </li>
           <li>
             <strong>Eco Score</strong> blends carbon (40%), page weight (30%),

@@ -17,21 +17,22 @@ distribution they produce is pinned by
 Everything else (weight, CO₂, score, recommendations) depends on how many bytes
 the page transferred. The browser offers three ways to find out:
 
-| Approach                                  | Byte accuracy                                                                                   | Permission cost                                                       | Needs reload |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------ |
-| **PerformanceResourceTiming** (injected)  | Good for same-origin and Timing-Allow-Origin hosts; `transferSize` is 0 for opaque cross-origin | `activeTab` + `scripting`, no banner                                  | No           |
-| **`chrome.debugger`** (DevTools Protocol) | Exact: real transferred bytes per response, plus JS and CSS coverage                            | `debugger`, which shows a "PageLens is debugging this browser" banner | Yes          |
-| **`chrome.webRequest`**                   | Poor: MV3 gives no reliable encoded sizes                                                       | `webRequest` + broad host permissions                                 | No           |
+| Approach                                  | Byte accuracy                                                                         | Permission cost                                                       | Needs reload |
+| ----------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------ |
+| **PerformanceResourceTiming** (injected)  | Good for same-origin and Timing-Allow-Origin hosts; every size is 0 for other origins | `activeTab` + `scripting`, no banner                                  | No           |
+| **`chrome.debugger`** (DevTools Protocol) | Exact: real transferred bytes per response, plus JS and CSS coverage                  | `debugger`, which shows a "PageLens is debugging this browser" banner | Yes          |
+| **`chrome.webRequest`**                   | Poor: MV3 gives no reliable encoded sizes                                             | `webRequest` + broad host permissions                                 | No           |
 
 PageLens uses the first two:
 
 - **Quick scan** (default). `chrome.scripting.executeScript` runs
   [`collectPageResources`](../src/content/collector.ts) in the page, which reads
   the resource and navigation timing entries and counts `<video autoplay>`. No
-  banner, no reload. Where a cross-origin `transferSize` is 0, the bytes fall
-  back to `encodedBodySize`, then `decodedBodySize`, and are counted as
-  **estimated** (`resolveBytes` in `core/classify.ts`); the popup says how much
-  of the total that is.
+  banner, no reload. A file counts at the larger of `transferSize` and
+  `encodedBodySize` (`resolveBytes` in `core/classify.ts`), so one read from
+  the cache counts at its real size. Another origin's file without a
+  Timing-Allow-Origin header reports 0 for every size: it is missing from the
+  total, and the popup says how many such files there are (`isHidden`).
 - **Deep scan** (opt-in, full build only).
   [`background/deep-scan.ts`](../src/background/deep-scan.ts) attaches the
   debugger, enables `Network`, `Page`, `Profiler` (precise coverage), `DOM` and
@@ -73,8 +74,8 @@ The published store build leaves the deep scan out entirely: see section 6.
    recommendations → green-hosting check → CO₂ → Eco Score.
 4. The worker returns an `AnalysisSnapshot` and the popup renders it.
 
-Nothing about the scan is stored. A result lives in the popup until it closes;
-there is no history.
+A result lives in the popup until it closes. It is stored only if the user has
+turned on **Compare with last time** (section 7).
 
 **Why the worker owns the work:** the popup can close at any moment, which
 would kill an in-flight `fetch` or a deep scan, and the debugger is driven from
@@ -98,6 +99,7 @@ src/
     recommendations.ts     rule engine + best-practices sub-score
     coverage.ts            JS and CSS coverage → unused bytes (deep scan)
     route.ts               single-page app route change since load
+    history.ts             saved results: page key, limits, comparison
     constants.ts           thresholds, weights, limits
     format.ts              bytes, grams, percentages
   background/
@@ -108,6 +110,7 @@ src/
     messaging.ts           typed popup ↔ worker protocol
     greenweb.ts            Green Web Foundation client + cache
     settings.ts            monthly visits, in storage.local
+    history.ts             saved results, in storage.local, off by default
     format.ts              re-export of core/format for the UI
   popup/                   React UI (index.html, App.tsx, components/, hooks/)
 tests/                     vitest suites
@@ -131,7 +134,7 @@ video | other`. The deep scan maps DevTools resource types to the same
 - **Weight** ([`core/aggregate.ts`](../src/core/aggregate.ts)): the main
   document comes from the navigation entry and counts as `html`; third-party
   bytes and count are tracked across categories (a script can be both `js` and
-  third party); estimated bytes are summed separately.
+  third party); files that hide their size are counted separately.
 
 ---
 
@@ -172,7 +175,8 @@ video | other`. The deep scan maps DevTools resource types to the same
   | `unused-css`            | deep only |
 
 **Honesty rule:** what a scan cannot measure is not shown as if it could. The
-quick scan never reports unused JS or CSS, and estimated bytes are labelled.
+quick scan never reports unused JS or CSS, and it says how
+many files are missing from the weight.
 
 ---
 
@@ -204,22 +208,41 @@ All in `chrome.storage.local`, on the device:
 - `gwf:<hostname>`, the greencheck result, for `GWF_CACHE_TTL_MS`
   ([`lib/greenweb.ts`](../src/lib/greenweb.ts)). A failed lookup is
   "unknown" and is not cached.
+- `historyEnabled` and `history`, the saved results
+  ([`lib/history.ts`](../src/lib/history.ts), #5). Written only after the user
+  turns it on; turning it off deletes both. Only the worker writes them, one
+  change at a time.
+  - **Key:** origin, path and hash route (`pageKey`). The query is left out
+    because it can hold personal data, so pages that differ only in the query
+    share their results.
+  - **Value:** what was measured (bytes, hosting, best practices), not the
+    score or the CO₂. Those are worked out when shown, so a new carbon model or
+    threshold never looks like a change in the page.
+  - **Not saved:** incognito windows, scans that cover several views of a
+    single-page app, and scans where cached files hide their size. Opening the
+    popup again on the same load replaces that load's result. Quick and deep
+    scans are never compared with each other.
 
 ---
 
 ## 8. Limits
 
-- **Cross-origin bytes in the quick scan** are estimated where the server sends
-  no Timing-Allow-Origin. The deep scan measures them exactly.
+- **Files from other origins in the quick scan** are missing from the weight
+  when the server sends no Timing-Allow-Origin header, CORS or not (#140).
+  Chrome reports a failed or blocked file the same way, so the popup's count
+  can include those. The deep scan measures them exactly.
+- **Cached files.** A file the browser only checks with the server (a 304)
+  reports a `transferSize` of 300, whatever its size. `resolveBytes` then uses
+  the body size. Chrome sometimes reports that as 0 too (seen for scripts
+  reused on a reload); `isUnsized` finds those, and the popup offers a reload.
 - **One load, one snapshot.** Resource Timing keeps everything since the
   document loaded, so after a single-page app changes route the quick scan
   covers every view since then. The worker compares the document's URL (the
   navigation entry) with the current one (`core/route.ts`: path, or a hash
   route; not an anchor or a query) and the popup says so, with **Reload and
-  measure this view**: `RELOAD_SCAN` reloads the tab, waits for the load and a
+  measure this view**: `RELOAD_SCAN` reloads the tab past the cache, waits for the load and a
   short settle, and quick-scans. The activeTab grant survives the reload, so
   it needs no new permission. A scan that reloaded the page itself (this one,
   or the deep scan) reports no route change, even if the app redirects on the
   client while loading (#8).
-- **No history or export yet.** Compare across visits (#5) and PDF export (#6)
-  are on the roadmap.
+- **No export yet.** PDF export (#6) is on the roadmap.

@@ -1,6 +1,6 @@
 # PageLens — Privacy Policy
 
-_Last updated: 6 July 2026_
+_Last updated: 24 December 2026_
 
 Canonical version: https://pagelens.iamjarl.com/privacy.html
 
@@ -32,7 +32,13 @@ The extension contains **no analytics, no advertising, and no third-party tracke
 Stored locally via the Chrome Storage API, never uploaded:
 
 - your "monthly visits" setting (for the yearly carbon estimate);
-- cached green-hosting results.
+- cached green-hosting results;
+- if you turn on **Compare with last time**, which is off by default: the
+  results of the pages you measure. Each one holds the page's address without
+  anything after a "?", the time, the page weight, the green-hosting result and
+  the best-practices score. PageLens keeps up to 20 results per page and 100
+  pages, and nothing from incognito windows. **Turn off and delete saved
+  results** in the popup deletes all of them.
 
 ## Data sharing & sale
 

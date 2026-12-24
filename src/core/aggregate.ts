@@ -1,4 +1,4 @@
-import { classifyResource, resolveBytes } from './classify'
+import { classifyResource, isHidden, isUnsized, resolveBytes } from './classify'
 import {
   RESOURCE_CATEGORIES,
   type RawCollectorResult,
@@ -26,21 +26,17 @@ export function aggregateWeight(raw: RawCollectorResult): WeightBreakdown {
   const byCategory = emptyByCategory()
   const thirdParty: CategoryWeight = { bytes: 0, count: 0 }
   let totalBytes = 0
-  let estimatedBytes = 0
+  let hiddenCount = 0
   let resourceCount = 0
+  let unsizedCount = 0
 
   // Main document (HTML).
   if (raw.navigation) {
-    const { bytes, estimated } = resolveBytes({
-      url: raw.pageUrl,
-      initiatorType: 'navigation',
-      ...raw.navigation,
-    })
+    const bytes = resolveBytes(raw.navigation)
     byCategory.html.bytes += bytes
     byCategory.html.count += 1
     totalBytes += bytes
     resourceCount += 1
-    if (estimated) estimatedBytes += bytes
   }
 
   for (const entry of raw.resources) {
@@ -49,12 +45,20 @@ export function aggregateWeight(raw: RawCollectorResult): WeightBreakdown {
     byCategory[resource.category].count += 1
     totalBytes += resource.bytes
     resourceCount += 1
-    if (resource.estimated) estimatedBytes += resource.bytes
+    if (isUnsized(entry)) unsizedCount += 1
+    if (isHidden(entry, raw.pageUrl)) hiddenCount += 1
     if (resource.thirdParty) {
       thirdParty.bytes += resource.bytes
       thirdParty.count += 1
     }
   }
 
-  return { totalBytes, resourceCount, byCategory, thirdParty, estimatedBytes }
+  return {
+    totalBytes,
+    resourceCount,
+    byCategory,
+    thirdParty,
+    hiddenCount,
+    unsizedCount,
+  }
 }

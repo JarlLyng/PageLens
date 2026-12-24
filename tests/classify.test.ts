@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
   categorize,
   classifyResource,
+  isHidden,
   isThirdParty,
+  isUnsized,
   resolveBytes,
 } from '@/core/classify'
 
@@ -26,40 +28,109 @@ describe('categorize', () => {
   })
 })
 
+// The figures below are what Chrome reported for a local test page.
 describe('resolveBytes', () => {
-  const base = { url: 'x', initiatorType: 'script' }
-
-  it('prefers transferSize when present', () => {
+  it('counts what came over the network, headers included', () => {
     expect(
-      resolveBytes({
-        ...base,
-        transferSize: 100,
-        encodedBodySize: 90,
-        decodedBodySize: 300,
-      }),
-    ).toEqual({ bytes: 100, estimated: false })
+      resolveBytes({ transferSize: 200_302, encodedBodySize: 200_002 }),
+    ).toBe(200_302)
   })
 
-  it('falls back to encodedBodySize and marks estimated', () => {
-    expect(
-      resolveBytes({
-        ...base,
-        transferSize: 0,
-        encodedBodySize: 90,
-        decodedBodySize: 300,
-      }),
-    ).toEqual({ bytes: 90, estimated: true })
+  it('counts the body of a file read from the cache', () => {
+    expect(resolveBytes({ transferSize: 0, encodedBodySize: 200_002 })).toBe(
+      200_002,
+    )
   })
 
-  it('returns zero (not estimated) when nothing is available', () => {
+  it('counts the body of a cached file the server only confirmed', () => {
+    expect(resolveBytes({ transferSize: 300, encodedBodySize: 22_149 })).toBe(
+      22_149,
+    )
+  })
+})
+
+describe('isHidden', () => {
+  const page = 'https://example.com/shop'
+  const hidden = {
+    url: 'https://cdn.other.com/a.js',
+    initiatorType: 'script',
+    transferSize: 0,
+    encodedBodySize: 0,
+    decodedBodySize: 0,
+    responseStatus: 0,
+  }
+
+  it('finds files another origin hides the size of', () => {
+    expect(isHidden(hidden, page)).toBe(true)
+    expect(isHidden({ ...hidden, initiatorType: 'iframe' }, page)).toBe(true)
+    // With CORS but no Timing-Allow-Origin, only the status shows.
     expect(
-      resolveBytes({
-        ...base,
-        transferSize: 0,
-        encodedBodySize: 0,
-        decodedBodySize: 0,
-      }),
-    ).toEqual({ bytes: 0, estimated: false })
+      isHidden(
+        { ...hidden, initiatorType: 'fetch', responseStatus: 200 },
+        page,
+      ),
+    ).toBe(true)
+  })
+
+  it('leaves files with a size alone, cached ones too', () => {
+    expect(isHidden({ ...hidden, encodedBodySize: 200_002 }, page)).toBe(false)
+  })
+
+  it('leaves the page’s own files and other extensions’ files alone', () => {
+    expect(isHidden({ ...hidden, url: 'https://example.com/a.js' }, page)).toBe(
+      false,
+    )
+    expect(
+      isHidden({ ...hidden, url: 'chrome-extension://abc/a.js' }, page),
+    ).toBe(false)
+  })
+
+  it('leaves pings and empty or failed answers alone', () => {
+    for (const initiatorType of ['beacon', 'fetch', 'xmlhttprequest'])
+      expect(isHidden({ ...hidden, initiatorType }, page)).toBe(false)
+    expect(isHidden({ ...hidden, responseStatus: 204 }, page)).toBe(false)
+    expect(isHidden({ ...hidden, responseStatus: 404 }, page)).toBe(false)
+  })
+})
+
+describe('isUnsized', () => {
+  // Measured in Chrome: a script confirmed with a 304 on reload.
+  const confirmed = {
+    url: 'https://x.com/app.js',
+    initiatorType: 'script',
+    transferSize: 300,
+    encodedBodySize: 0,
+    decodedBodySize: 0,
+    responseStatus: 200,
+  }
+
+  it('finds a cached file that hides its size', () => {
+    expect(isUnsized(confirmed)).toBe(true)
+  })
+
+  it('leaves files with a size alone', () => {
+    expect(isUnsized({ ...confirmed, encodedBodySize: 400_002 })).toBe(false)
+  })
+
+  // Another origin's files show their sizes with Timing-Allow-Origin, but not
+  // their status.
+  it('finds scripts from another origin, but not its tracking pixels', () => {
+    expect(isUnsized({ ...confirmed, responseStatus: 0 })).toBe(true)
+    expect(
+      isUnsized({ ...confirmed, initiatorType: 'img', responseStatus: 0 }),
+    ).toBe(false)
+  })
+
+  it('leaves cross-origin files that hide everything alone', () => {
+    expect(
+      isUnsized({ ...confirmed, transferSize: 0, responseStatus: 0 }),
+    ).toBe(false)
+  })
+
+  it('leaves empty answers alone: beacons, fetch() and 204', () => {
+    expect(isUnsized({ ...confirmed, initiatorType: 'beacon' })).toBe(false)
+    expect(isUnsized({ ...confirmed, initiatorType: 'fetch' })).toBe(false)
+    expect(isUnsized({ ...confirmed, responseStatus: 204 })).toBe(false)
   })
 })
 
@@ -160,7 +231,6 @@ describe('classifyResource', () => {
       url: 'https://cdn.other.com/lib.js',
       category: 'js',
       bytes: 5000,
-      estimated: false,
       thirdParty: true,
     })
   })

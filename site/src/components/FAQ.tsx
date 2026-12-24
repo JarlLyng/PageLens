@@ -22,7 +22,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'Is the carbon estimate exact?',
-    a: 'No — it is an actionable estimate, not a precise measurement. PageLens is transparent about its methodology and clearly flags any figure it has to approximate, such as cross-origin resources without timing data.',
+    a: 'No. It is an actionable estimate, not a precise measurement. PageLens is open about its methodology and says how many files are missing from the total, because some servers hide the size of their files from the browser.',
   },
   {
     q: 'How do I send feedback or report a problem?',

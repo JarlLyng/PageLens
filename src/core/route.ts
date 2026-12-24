@@ -4,12 +4,12 @@
 // views together. Detecting it lets the popup say so and offer a fresh load.
 
 /** A hash that a router uses for its routes (#/about, #!/about), not an anchor. */
-function hashRoute(hash: string): string {
+export function hashRoute(hash: string): string {
   return /^#!?\//.test(hash) ? hash : ''
 }
 
 /** "/about/" and "/about" are the same route; "/" stays "/". */
-function normalizePath(pathname: string): string {
+export function normalizePath(pathname: string): string {
   return pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
 }
 

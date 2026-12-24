@@ -4,6 +4,30 @@ All notable changes to PageLens are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] - 2026-12-24
+
+### Added
+
+- **Compare with last time:** PageLens can save your results and show what
+  changed in Eco Score, page weight and CO₂ since you last measured the same
+  page, with a small line of the score over time (#5). It is off until you
+  turn it on. The results stay on your computer, without anything after a "?"
+  in the address, and nothing is saved from incognito windows. Turning it off
+  deletes them all.
+
+### Fixed
+
+- **Pages looked lighter after a reload.** A file the browser already had, and
+  only checked with the server, counted as 300 bytes. PageLens now counts its
+  real size. When the browser doesn't report the size at all, the popup says so
+  and offers **Reload and measure everything**.
+- **Files from other servers that hide their size** were left out of the page
+  weight without a word, while the popup called some bytes "estimated" (#140).
+  It now says how many files are not counted, and no longer calls the page's
+  own cached files estimated.
+- "Reload and measure this view" now reloads past the browser's cache, so every
+  file is counted.
+
 ## [1.3.1] - 2026-12-22
 
 ### Changed
