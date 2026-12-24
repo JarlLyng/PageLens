@@ -1,6 +1,6 @@
 # PageLens — Privacy Policy
 
-_Last updated: 23 December 2026_
+_Last updated: 24 December 2026_
 
 Canonical version: https://pagelens.iamjarl.com/privacy.html
 
