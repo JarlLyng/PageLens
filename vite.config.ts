@@ -8,6 +8,7 @@ import manifest from './manifest.config'
 // deep-scan feature so Chrome Web Store review stays fast. Output goes to
 // dist-store/ to keep it separate from the full dev build in dist/.
 const isStore = process.env.PAGELENS_STORE === '1'
+const isSafari = process.env.PAGELENS_TARGET === 'safari'
 
 export default defineConfig({
   define: {
@@ -20,7 +21,7 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: isStore ? 'dist-store' : 'dist',
+    outDir: isSafari ? 'dist-safari' : isStore ? 'dist-store' : 'dist',
   },
   server: {
     // crxjs requires a stable HMR port for the extension.

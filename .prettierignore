@@ -1,6 +1,7 @@
 node_modules
 dist
 dist-store
+dist-safari
 site/dist
 package-lock.json
 site/package-lock.json

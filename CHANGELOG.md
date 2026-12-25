@@ -4,6 +4,13 @@ All notable changes to PageLens are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Internal
+
+- `npm run package:safari` builds an experimental Safari package from the
+  debugger-free store build (#24). Nothing is published from it yet.
+
 ## [1.4.0] - 2026-12-24
 
 ### Added
