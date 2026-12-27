@@ -18,7 +18,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: 'Does PageLens collect my data?',
-    a: 'No. PageLens analyzes the current page locally in your browser. Only the site’s hostname is sent to The Green Web Foundation to check for green hosting. There is no tracking, no analytics, and no account required.',
+    a: 'No. PageLens analyzes the current page locally in your browser. Only the site’s hostname is sent to The Green Web Foundation to check for green hosting. If you turn on Compare with last time, which is off by default, your results are saved in your browser, on your computer only. There is no tracking, no analytics, and no account required.',
   },
   {
     q: 'Is the carbon estimate exact?',
