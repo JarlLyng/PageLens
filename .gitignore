@@ -12,6 +12,9 @@ dist-store
 .DS_Store
 *.log
 
+# Text that isn't public, waiting for the hub to fetch it (AGENTS.md)
+to-hub/
+
 # AI tooling — the repo is indifferent to which assistant is used and keeps
 # exactly one agent-context file, the vendor-neutral AGENTS.md. Everything
 # below describes a tool or a machine, not this project.
