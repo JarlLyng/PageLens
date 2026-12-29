@@ -13,7 +13,13 @@ const IMPACT_LABEL: Record<RecommendationImpact, string> = {
   low: 'Low',
 }
 
-export function Recommendations({ items }: { items: Recommendation[] }) {
+interface Props {
+  items: Recommendation[]
+  /** Start with every recommendation open, as the report does. */
+  expanded?: boolean
+}
+
+export function Recommendations({ items, expanded = false }: Props) {
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-sm font-semibold">Recommendations</h2>
@@ -29,7 +35,7 @@ export function Recommendations({ items }: { items: Recommendation[] }) {
               key={rec.id}
               className="overflow-hidden rounded-ij-md border border-ij-border"
             >
-              <details className="group">
+              <details className="group" open={expanded}>
                 <summary className="flex cursor-pointer list-none items-center gap-2 p-2.5 text-sm">
                   <span
                     className={`rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase ${IMPACT_STYLE[rec.impact]}`}
@@ -42,7 +48,7 @@ export function Recommendations({ items }: { items: Recommendation[] }) {
                       ~{formatBytes(rec.savingBytes)}
                     </span>
                   ) : null}
-                  <span className="text-ij-text-tertiary transition-transform group-open:rotate-90">
+                  <span className="text-ij-text-tertiary transition-transform group-open:rotate-90 print:hidden">
                     ›
                   </span>
                 </summary>

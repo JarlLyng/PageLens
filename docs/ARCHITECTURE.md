@@ -77,6 +77,11 @@ The published store build leaves the deep scan out entirely: see section 6.
 A result lives in the popup until it closes. It is stored only if the user has
 turned on **Compare with last time** (section 7).
 
+**PDF report** (#6) opens [`src/report/`](../src/report/) in a new tab with the
+popup's result, always in light colours. It is not in the manifest, so
+`vite.config.ts` names it as an input. The address leaves out the query
+(`pageKey`), because a report is made to be passed on.
+
 **Why the worker owns the work:** the popup can close at any moment, which
 would kill an in-flight `fetch` or a deep scan, and the debugger is driven from
 the background. The analysis itself is framework-free, so it is unit-tested
@@ -100,6 +105,7 @@ src/
     coverage.ts            JS and CSS coverage → unused bytes (deep scan)
     route.ts               single-page app route change since load
     history.ts             saved results: page key, limits, comparison
+    report.ts              the report's address and title
     constants.ts           thresholds, weights, limits
     format.ts              bytes, grams, percentages
   background/
@@ -111,8 +117,10 @@ src/
     greenweb.ts            Green Web Foundation client + cache
     settings.ts            monthly visits, in storage.local
     history.ts             saved results, in storage.local, off by default
+    report.ts              hands a result to the report page, in memory
     format.ts              re-export of core/format for the UI
   popup/                   React UI (index.html, App.tsx, components/, hooks/)
+  report/                  the PDF report's page, built from popup/components/
 tests/                     vitest suites
 scripts/
   cws.mjs                  Chrome Web Store API publishing (used by CI)
@@ -199,7 +207,7 @@ many files are missing from the weight.
 
 ## 7. Storage
 
-All in `chrome.storage.local`, on the device:
+In `chrome.storage.local`, on the device:
 
 - `monthlyVisits`, the setting for the yearly projection
   ([`lib/settings.ts`](../src/lib/settings.ts)). Never `storage.sync`: with
@@ -223,6 +231,12 @@ All in `chrome.storage.local`, on the device:
     popup again on the same load replaces that load's result. Quick and deep
     scans are never compared with each other.
 
+In `chrome.storage.session`, in memory until the browser closes:
+
+- `report:<id>`, a result opened as a PDF report
+  ([`lib/report.ts`](../src/lib/report.ts)). One from an incognito window is
+  removed as soon as the report has read it.
+
 ---
 
 ## 8. Limits
@@ -245,4 +259,6 @@ All in `chrome.storage.local`, on the device:
   it needs no new permission. A scan that reloaded the page itself (this one,
   or the deep scan) reports no route change, even if the app redirects on the
   client while loading (#8).
-- **No export yet.** PDF export (#6) is on the roadmap.
+- **The report is a page, not a file.** The browser's print window makes the
+  PDF, so PageLens carries no PDF library. The user has to choose "Save as
+  PDF" there.

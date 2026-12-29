@@ -11,6 +11,7 @@ import { RouteChangeNotice } from './components/RouteChangeNotice'
 import { CachedFilesNotice } from './components/CachedFilesNotice'
 import { HistoryCard } from './components/HistoryCard'
 import { FeedbackLink } from './components/FeedbackLink'
+import { openReport } from '@/lib/report'
 import { setMonthlyVisits } from '@/lib/settings'
 
 function hostnameOf(url: string): string {
@@ -52,6 +53,21 @@ export function App() {
             48 px file is the full-size one, without the store's padding. */}
         <img src="/icons/icon48.png" alt="" width={28} height={28} />
         <h1 className="text-base font-semibold">PageLens</h1>
+        {state.status === 'ready' && (
+          <button
+            type="button"
+            title="Opens the result in a new tab, where you can save it as a PDF."
+            onClick={() =>
+              void openReport({
+                snapshot: state.snapshot,
+                monthlyVisits: visits ?? state.snapshot.carbon.monthlyVisits,
+              })
+            }
+            className="ml-auto rounded-ij-sm border border-ij-border px-2 py-1 text-xs font-medium text-ij-primary transition-colors hover:border-ij-primary"
+          >
+            PDF report
+          </button>
+        )}
       </header>
 
       {state.status === 'loading' && (

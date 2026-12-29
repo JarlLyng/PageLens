@@ -40,6 +40,12 @@ Stored locally via the Chrome Storage API, never uploaded:
   pages, and nothing from incognito windows. **Turn off and delete saved
   results** in the popup deletes all of them.
 
+If you open a **PDF report**, its figures and the page's address are kept in the
+browser's memory, not on disk, until you close the browser. A report from an
+incognito window is kept only until it has been shown. The report itself shows
+the address without anything after a "?". A PDF you save is a file of your own,
+and PageLens sends it nowhere.
+
 ## Data sharing & sale
 
 We do not collect, store, share, or sell any personal information.

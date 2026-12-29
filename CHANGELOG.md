@@ -6,6 +6,15 @@ All notable changes to PageLens are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+
+- **PDF report:** a button in the popup opens the result as a report in a new
+  tab, ready to save as a PDF and pass on (#6). It has the Eco Score, the CO₂
+  estimate, green hosting, page weight and every recommendation, and says what
+  is missing from the figures. The page's address is written without anything
+  after a "?". PageLens keeps the report in memory until the browser closes,
+  and one from an incognito window only until it has been shown.
+
 ### Internal
 
 - `npm run package:safari` builds an experimental Safari package from the

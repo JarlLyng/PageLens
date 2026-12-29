@@ -116,6 +116,11 @@ repo's `CONVENTIONS.md` and `SEO_GUIDANCE.md`, and hand the results in
   the same page was last measured, plus a score line from three results on.
   Keyed by origin and path (never the query); nothing from incognito; turning
   it off deletes everything.
+- **PDF report** (#6): **PDF report** in the popup opens the result in a new
+  tab, and **Save as PDF** there opens the browser's print window. One page
+  measured, one report. The address is shown without the query. The figures are
+  handed over in `chrome.storage.session` (memory only); a report from an
+  incognito window is removed once shown, and its title doesn't name the site.
 - **Files not counted:** the quick scan can't see the size of files from other
   servers without a Timing-Allow-Origin header. They count as 0 bytes, and the
   popup says how many there are. Nothing is estimated in their place.
@@ -131,8 +136,10 @@ repo's `CONVENTIONS.md` and `SEO_GUIDANCE.md`, and hand the results in
 ### Features that do NOT exist (common hallucination targets)
 
 - No accounts, login, or cloud sync.
-- No list or overview of saved results across pages, and no export of them.
-- No PDF export (yet — roadmap).
+- No list or overview of saved results across pages, and no export of them. The
+  PDF report has the current result only, not the comparison with last time.
+- No PDF file made by PageLens itself (the browser's print window saves it), and
+  no report across several pages or sites.
 - No automatic re-scan on SPA route changes: the popup only detects one and
   offers a reload.
 - No unused-JS/CSS measurement in **quick** scan — that's deep-scan only.

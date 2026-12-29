@@ -22,6 +22,8 @@ export default defineConfig({
   },
   build: {
     outDir: isSafari ? 'dist-safari' : isStore ? 'dist-store' : 'dist',
+    // The report page (#6) is not in the manifest, so crxjs can't find it.
+    rollupOptions: { input: { report: 'src/report/index.html' } },
   },
   server: {
     // crxjs requires a stable HMR port for the extension.

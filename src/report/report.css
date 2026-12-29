@@ -1,0 +1,36 @@
+/* With a margin box of the page's own, Chrome leaves out its header and footer,
+   which would print the extension's internal address on every page. */
+@page {
+  margin: 16mm;
+
+  @bottom-right {
+    content: counter(page) ' / ' counter(pages);
+    font:
+      9pt system-ui,
+      sans-serif;
+  }
+}
+
+/* The grade and the bars carry meaning, and browsers leave backgrounds out of
+   print unless asked. */
+html {
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+@media print {
+  section,
+  li,
+  footer {
+    break-inside: avoid;
+  }
+
+  h2 {
+    break-after: avoid;
+  }
+
+  /* A long list of recommendations may run on to the next page. */
+  section:has(details) {
+    break-inside: auto;
+  }
+}
