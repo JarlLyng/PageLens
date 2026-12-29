@@ -232,6 +232,7 @@ describe('classifyResource', () => {
       category: 'js',
       bytes: 5000,
       thirdParty: true,
+      hidden: false,
     })
   })
 })

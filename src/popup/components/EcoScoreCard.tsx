@@ -1,3 +1,4 @@
+import { isProbablyTooHigh } from '@/core/score'
 import type { EcoGrade, EcoScore } from '@/core/types'
 
 const GRADE_BG: Record<EcoGrade, string> = {
@@ -16,7 +17,14 @@ const SUBSCORE_LABELS: Array<[keyof EcoScore['subScores'], string]> = [
   ['bestPractices', 'Best practices'],
 ]
 
-export function EcoScoreCard({ score }: { score: EcoScore }) {
+interface Props {
+  score: EcoScore
+  /** Files from other servers that hide their size (#140). */
+  hiddenFiles: number
+  fileCount: number
+}
+
+export function EcoScoreCard({ score, hiddenFiles, fileCount }: Props) {
   return (
     <section className="flex flex-col gap-3 rounded-ij-md border border-ij-border p-3">
       <div className="flex items-center gap-3">
@@ -35,6 +43,16 @@ export function EcoScoreCard({ score }: { score: EcoScore }) {
           <span className="text-xs text-ij-text-secondary">Eco Score</span>
         </div>
       </div>
+
+      {isProbablyTooHigh(hiddenFiles, fileCount) && (
+        <p className="rounded-ij-sm border border-ij-warning px-2.5 py-2 text-xs text-ij-text-secondary">
+          <strong className="text-ij-text">
+            This score is probably too high.
+          </strong>{' '}
+          {hiddenFiles} of {fileCount} files are not counted, because they hide
+          their size or were blocked.
+        </p>
+      )}
 
       <ul className="flex flex-col gap-1.5">
         {SUBSCORE_LABELS.map(([key, label]) => (

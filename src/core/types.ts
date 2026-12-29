@@ -53,6 +53,8 @@ export interface ClassifiedResource {
   category: ResourceCategory
   bytes: number
   thirdParty: boolean
+  /** From another origin that hides its size, so `bytes` is 0 (#140). */
+  hidden?: boolean
 }
 
 export interface CategoryWeight {

@@ -184,7 +184,9 @@ video | other`. The deep scan maps DevTools resource types to the same
 
 **Honesty rule:** what a scan cannot measure is not shown as if it could. The
 quick scan never reports unused JS or CSS, and it says how
-many files are missing from the weight.
+many files are missing from the weight. From `HIDDEN_FILES_WARNING`
+files and `HIDDEN_SHARE_WARNING` of them on, the score card says that the score is probably too high. The score
+itself is not adjusted, because there is nothing to adjust it by.
 
 ---
 

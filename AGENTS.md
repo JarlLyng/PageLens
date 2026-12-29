@@ -123,7 +123,9 @@ repo's `CONVENTIONS.md` and `SEO_GUIDANCE.md`, and hand the results in
   incognito window is removed once shown, and its title doesn't name the site.
 - **Files not counted:** the quick scan can't see the size of files from other
   servers without a Timing-Allow-Origin header. They count as 0 bytes, and the
-  popup says how many there are. Nothing is estimated in their place.
+  popup says how many there are. Nothing is estimated in their place. From
+  ten files and a quarter of the page's on, it also says that the score is
+  probably too high.
 - **Cached files notice:** when the browser reuses files without reporting
   their size, the popup says so and offers a reload past the cache.
 - **Send feedback** link at the bottom of the popup: a `mailto:` to

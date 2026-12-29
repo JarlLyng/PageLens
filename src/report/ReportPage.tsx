@@ -107,7 +107,11 @@ export function ReportPage({ report }: { report: Report | null }) {
         hiddenFiles={snapshot.hiddenFiles}
       />
       <Caveats snapshot={snapshot} />
-      <EcoScoreCard score={snapshot.score} />
+      <EcoScoreCard
+        score={snapshot.score}
+        hiddenFiles={snapshot.hiddenFiles}
+        fileCount={snapshot.weight.resourceCount}
+      />
 
       <section className="flex gap-3">
         <Figure value={formatGrams(gramsPerView)} label="CO₂ per view" />

@@ -33,6 +33,14 @@ export const SCORE_WEIGHTS = {
   bestPractices: 0.15,
 } as const
 
+/**
+ * Files with a hidden size count as 0 bytes. With this many of them, and this
+ * share of the page, the score comes with a warning that it is probably too
+ * high. The count keeps a light page with an analytics script or two out of it.
+ */
+export const HIDDEN_FILES_WARNING = 10
+export const HIDDEN_SHARE_WARNING = 0.25
+
 /** Default assumed traffic for the yearly carbon projection. */
 export const DEFAULT_MONTHLY_VISITS = 10_000
 

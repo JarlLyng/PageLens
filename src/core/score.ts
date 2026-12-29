@@ -1,6 +1,8 @@
 import {
   CARBON_BEST_G,
   CARBON_WORST_G,
+  HIDDEN_FILES_WARNING,
+  HIDDEN_SHARE_WARNING,
   SCORE_WEIGHTS,
   WEIGHT_BEST_BYTES,
   WEIGHT_WORST_BYTES,
@@ -71,4 +73,18 @@ export function computeEcoScore(input: ScoreInput): EcoScore {
   )
 
   return { score, grade: toGrade(score), subScores }
+}
+
+/**
+ * Whether so many files hide their size that the score is probably too high.
+ * They count as 0 bytes, so the page looks lighter than it is.
+ */
+export function isProbablyTooHigh(
+  hiddenFiles: number,
+  fileCount: number,
+): boolean {
+  return (
+    hiddenFiles >= HIDDEN_FILES_WARNING &&
+    hiddenFiles / fileCount >= HIDDEN_SHARE_WARNING
+  )
 }

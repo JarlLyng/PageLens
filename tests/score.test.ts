@@ -3,6 +3,7 @@ import {
   carbonSubScore,
   computeEcoScore,
   hostingSubScore,
+  isProbablyTooHigh,
   logScore,
   toGrade,
   weightSubScore,
@@ -81,5 +82,22 @@ describe('computeEcoScore', () => {
     })
     expect(result.score).toBe(30)
     expect(result.grade).toBe('F')
+  })
+})
+
+describe('isProbablyTooHigh', () => {
+  it('warns when a large share of the files hide their size', () => {
+    expect(isProbablyTooHigh(74, 101)).toBe(true)
+    expect(isProbablyTooHigh(10, 40)).toBe(true)
+  })
+
+  it('leaves a small page with an analytics script or two alone', () => {
+    expect(isProbablyTooHigh(2, 8)).toBe(false)
+  })
+
+  it('leaves a large page alone when most of it is measured', () => {
+    expect(isProbablyTooHigh(10, 41)).toBe(false)
+    expect(isProbablyTooHigh(0, 50)).toBe(false)
+    expect(isProbablyTooHigh(0, 0)).toBe(false)
   })
 })

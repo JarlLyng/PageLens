@@ -15,6 +15,15 @@ All notable changes to PageLens are documented here. The format is based on
   after a "?". PageLens keeps the report in memory until the browser closes,
   and one from an incognito window only until it has been shown.
 
+### Fixed
+
+- **A good grade for a page that was hardly measured.** When ten files or
+  more, and at least a quarter of the page's, hide their size, PageLens now
+  says next to the grade that the score is probably too high, and how many
+  files are missing. The score itself is worked out as before.
+- The recommendations said "0 B" about files that hide their size. They now say
+  "size unknown", or how many are missing from the size.
+
 ### Internal
 
 - `npm run package:safari` builds an experimental Safari package from the

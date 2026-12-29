@@ -139,6 +139,7 @@ export function classifyResource(
     category: categorize(entry.url, entry.initiatorType),
     bytes: resolveBytes(entry),
     thirdParty: isThirdParty(entry.url, pageUrl),
+    hidden: isHidden(entry, pageUrl),
   }
 }
 

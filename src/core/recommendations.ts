@@ -38,6 +38,23 @@ const IMPACT_RANK: Record<RecommendationImpact, number> = {
   low: 2,
 }
 
+/** The measured size, and what is missing from it because servers hide it. */
+function describeSize(bytes: number, files: ClassifiedResource[]): string {
+  const hidden = files.filter((file) => file.hidden).length
+  if (hidden === 0) return formatBytes(bytes)
+  if (bytes === 0) return 'size unknown'
+  return `${formatBytes(bytes)}, plus ${hidden} of unknown size`
+}
+
+const ofCategory = (
+  resources: ClassifiedResource[],
+  category: ClassifiedResource['category'],
+) => resources.filter((resource) => resource.category === category)
+
+/** "1.2 MB", or "At least 1.2 MB" when some of the files hide their size. */
+const atLeast = (bytes: number, files: ClassifiedResource[]) =>
+  (files.some((file) => file.hidden) ? 'At least ' : '') + formatBytes(bytes)
+
 const isGif = (url: string) => /\.gif(?:$|\?)/i.test(url)
 
 const oversizedImages: Rule = ({ resources }) => {
@@ -82,7 +99,7 @@ const animatedGif: Rule = ({ resources }) => {
   }
 }
 
-const largeJs: Rule = ({ weight }) => {
+const largeJs: Rule = ({ weight, resources }) => {
   const js = weight.byCategory.js.bytes
   if (js <= LARGE_JS_TOTAL_BYTES) return null
   return {
@@ -90,7 +107,7 @@ const largeJs: Rule = ({ weight }) => {
     impact: 'high',
     category: 'js',
     title: 'Reduce JavaScript',
-    detail: `${formatBytes(js)} of JavaScript across ${weight.byCategory.js.count} files. Code-split, tree-shake, and remove unused scripts.`,
+    detail: `${atLeast(js, ofCategory(resources, 'js'))} of JavaScript across ${weight.byCategory.js.count} files. Code-split, tree-shake, and remove unused scripts.`,
     savingBytes: js - LARGE_JS_TOTAL_BYTES,
   }
 }
@@ -106,14 +123,15 @@ const excessiveThirdParty: Rule = ({ resources }) => {
     impact: 'medium',
     category: 'js',
     title: 'Reduce third-party scripts',
-    detail: `${thirdPartyScripts.length} third-party scripts (${formatBytes(
+    detail: `${thirdPartyScripts.length} third-party scripts (${describeSize(
       bytes,
+      thirdPartyScripts,
     )}). Audit trackers and widgets; defer or remove non-essential ones.`,
     savingBytes: bytes,
   }
 }
 
-const largeFonts: Rule = ({ weight }) => {
+const largeFonts: Rule = ({ weight, resources }) => {
   const { bytes, count } = weight.byCategory.font
   if (bytes <= LARGE_FONT_TOTAL_BYTES && count <= FONT_COUNT_LIMIT) return null
   return {
@@ -121,8 +139,9 @@ const largeFonts: Rule = ({ weight }) => {
     impact: 'medium',
     category: 'font',
     title: 'Trim web fonts',
-    detail: `${count} font files (${formatBytes(
+    detail: `${count} font files (${describeSize(
       bytes,
+      ofCategory(resources, 'font'),
     )}). Self-host, subset to used glyphs, and prefer WOFF2.`,
     savingBytes: Math.max(0, bytes - LARGE_FONT_TOTAL_BYTES),
   }
@@ -181,7 +200,7 @@ const unusedCss: Rule = ({ coverage }) => {
   }
 }
 
-const largeCss: Rule = ({ weight }) => {
+const largeCss: Rule = ({ weight, resources }) => {
   const css = weight.byCategory.css.bytes
   if (css <= LARGE_CSS_TOTAL_BYTES) return null
   return {
@@ -189,7 +208,7 @@ const largeCss: Rule = ({ weight }) => {
     impact: 'low',
     category: 'css',
     title: 'Reduce CSS',
-    detail: `${formatBytes(css)} of CSS across ${weight.byCategory.css.count} files. Purge unused rules and inline only critical CSS.`,
+    detail: `${atLeast(css, ofCategory(resources, 'css'))} of CSS across ${weight.byCategory.css.count} files. Purge unused rules and inline only critical CSS.`,
     savingBytes: css - LARGE_CSS_TOTAL_BYTES,
   }
 }

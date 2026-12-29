@@ -116,7 +116,11 @@ export function App() {
               />
             )
           )}
-          <EcoScoreCard score={state.snapshot.score} />
+          <EcoScoreCard
+            score={state.snapshot.score}
+            hiddenFiles={state.snapshot.hiddenFiles}
+            fileCount={state.snapshot.weight.resourceCount}
+          />
           <HistoryCard
             history={state.history}
             onTurnOn={() => setHistory(state.snapshot, true)}

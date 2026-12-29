@@ -63,7 +63,10 @@ async function buildSnapshot(
   coverage: CoverageSummary | null,
   freshLoad: boolean,
 ): Promise<AnalysisSnapshot> {
-  const resources = classifyResources(raw)
+  // The deep scan sees every size, so a 0 there is a real one.
+  const resources = classifyResources(raw).map((resource) =>
+    scanMode === 'deep' ? { ...resource, hidden: false } : resource,
+  )
   const weight = aggregateWeight(raw)
   const recommendations = generateRecommendations({
     weight,

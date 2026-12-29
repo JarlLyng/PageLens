@@ -85,6 +85,55 @@ describe('generateRecommendations', () => {
     expect(recs.map((r) => r.id)).toContain('excessive-third-party')
   })
 
+  // A file that hides its size counts as 0 bytes, which is not its size (#140).
+  describe('with files that hide their size', () => {
+    const files = (
+      category: 'js' | 'css' | 'font',
+      sizes: Array<number | null>,
+    ) =>
+      sizes.map((bytes, i) => ({
+        url: `https://cdn${i}.other.com/${i}`,
+        category,
+        bytes: bytes ?? 0,
+        hidden: bytes === null,
+        thirdParty: true,
+      }))
+    const detail = (id: string, input: Partial<RuleInput>) =>
+      generateRecommendations({ ...CLEAN, ...input }).find((r) => r.id === id)
+        ?.detail
+
+    it('never says 0 B about them', () => {
+      const resources = files('js', Array(12).fill(null))
+      expect(detail('excessive-third-party', { resources })).toContain(
+        '12 third-party scripts (size unknown).',
+      )
+      expect(
+        detail('large-fonts', {
+          resources: files('font', Array(5).fill(null)),
+          weight: emptyWeight({ font: { bytes: 0, count: 5 } }),
+        }),
+      ).toContain('5 font files (size unknown).')
+    })
+
+    it('says how many are missing from a size', () => {
+      const resources = files('js', [...Array(10).fill(1024), null, null])
+      expect(detail('excessive-third-party', { resources })).toContain(
+        '(10.0 KB, plus 2 of unknown size).',
+      )
+    })
+
+    it('gives a total as a minimum', () => {
+      const bytes = 2 * 1024 * 1024
+      const weight = emptyWeight({ js: { bytes, count: 2 } })
+      expect(
+        detail('large-js', { weight, resources: files('js', [bytes, null]) }),
+      ).toMatch(/^At least 2.0 MB of JavaScript across 2 files/)
+      expect(
+        detail('large-js', { weight, resources: files('js', [bytes, 0]) }),
+      ).toMatch(/^2.0 MB of JavaScript/)
+    })
+  })
+
   const noCss = { unusedCssBytes: 0, totalCssBytes: 0, cssUnusedRatio: 0 }
   const noJs = { unusedJsBytes: 0, totalJsBytes: 0, unusedRatio: 0 }
 
