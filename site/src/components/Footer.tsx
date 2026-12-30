@@ -39,6 +39,9 @@ export function Footer() {
         <a slot="links" href="#faq">
           FAQ
         </a>
+        <a slot="links" href="/support.html">
+          Support
+        </a>
         <a slot="links" href="/privacy.html">
           Privacy
         </a>

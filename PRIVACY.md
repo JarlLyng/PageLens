@@ -4,12 +4,13 @@ _Last updated: 30 December 2026_
 
 Canonical version: https://pagelens.iamjarl.com/privacy.html
 
-PageLens is a Chrome extension that estimates the carbon footprint of the web
-page you are viewing. It is designed to work without collecting personal data.
+PageLens is a browser extension that estimates the carbon footprint of the web
+page you are viewing. This policy covers PageLens in Chrome, and in Safari on
+Mac, iPhone and iPad. It is designed to work without collecting personal data.
 
 ## What the extension accesses
 
-When you click the PageLens toolbar icon on a page, it reads:
+When you open PageLens on a page, it reads:
 
 - the **URL** of the active tab, to identify the site and its hosting domain;
 - the **resource timing** of the page (sizes and types of loaded files), to
@@ -24,12 +25,15 @@ analyzed (e.g. `example.com`), sent to
 [The Green Web Foundation](https://www.thegreenwebfoundation.org/) greencheck API
 to check for green hosting.
 
-No page content, full URLs, browsing history, or personal data is transmitted.
+No page content, full URLs, list of the pages you visit, or personal data is
+transmitted. The Chrome Web Store and the App Store count the hostname as web or
+browsing history, so you will see that in their privacy details. It is not
+linked to you.
 The extension contains **no analytics, no advertising, and no third-party trackers**.
 
 ## What is stored
 
-Stored locally via the Chrome Storage API, never uploaded:
+Stored on your device, in the browser's storage for extensions, never uploaded:
 
 - your "monthly visits" setting (for the yearly carbon estimate);
 - cached green-hosting results;
@@ -37,12 +41,12 @@ Stored locally via the Chrome Storage API, never uploaded:
   results of the pages you measure. Each one holds the page's address without
   anything after a "?", the time, the page weight, the green-hosting result and
   the best-practices score. PageLens keeps up to 20 results per page and 100
-  pages, and nothing from incognito windows. **Turn off and delete saved
+  pages, and nothing from incognito windows or private browsing. **Turn off and delete saved
   results** in the popup deletes all of them.
 
 If you open a **PDF report**, its figures and the page's address are kept in the
 browser's memory, not on disk, until you close the browser. A report from an
-incognito window is kept only until it has been shown. The report itself shows
+incognito or private window is kept only until it has been shown. The report itself shows
 the address without anything after a "?". A PDF you save is a file of your own,
 and PageLens sends it nowhere.
 

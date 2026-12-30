@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PageLens — Support</title>
+    <meta
+      name="description"
+      content="Help with PageLens in Chrome and Safari, and how to reach us."
+    />
+    <link rel="canonical" href="https://pagelens.iamjarl.com/support.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <style>
+      :root {
+        --primary: #a435d2;
+        --text: #111;
+        --muted: #555;
+        --border: #e5e5e5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        color: var(--text);
+        line-height: 1.6;
+        background: #fff;
+      }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 48px 24px 80px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 32px;
+      }
+      /* The app icon (#137); it brings its own ground and corners. */
+      .logo {
+        display: block;
+        width: 32px;
+        height: 32px;
+      }
+      h1 {
+        font-size: 2rem;
+        margin: 0 0 4px;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin: 32px 0 8px;
+      }
+      p,
+      li {
+        color: var(--text);
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      ul {
+        padding-left: 20px;
+      }
+      a {
+        color: var(--primary);
+      }
+      hr {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 40px 0;
+      }
+      code {
+        background: #f4f4f4;
+        padding: 1px 5px;
+        border-radius: 4px;
+        font-size: 0.9em;
+      }
+      /*
+       * The portfolio footer, <ij-footer> from the design system. Its own styles
+       * live in a shadow root and read the --ij-* tokens, falling back to the
+       * design system's values when the page sets none. This page does not load
+       * the token sheet, so its own palette is mapped on here — otherwise the
+       * footer would follow the OS theme rather than the page. For the same
+       * reason <html> carries class="light": it holds the identity sheet's
+       * accent, which the footer's hover takes, at its light value.
+       */
+      .site-footer {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 0 24px 40px;
+      }
+      ij-footer {
+        --ij-color-text-primary: var(--text);
+        --ij-color-text-secondary: var(--muted);
+        --ij-color-text-tertiary: var(--muted);
+        --ij-color-border-subtle: var(--border);
+        --ij-color-primary: var(--primary);
+      }
+      /* Before the script upgrades it, and for crawlers that never run it:
+         without this the slotted links run together into one line. */
+      ij-footer:not(:defined) {
+        display: block;
+        border-top: 1px solid var(--border);
+        padding-top: 1.5rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      ij-footer:not(:defined) > a {
+        display: inline-block;
+        margin: 0 1rem 0.5rem 0;
+        color: var(--text);
+      }
+      h1,
+      h2,
+      h3,
+      .wordmark {
+        font-family: var(--ij-font-display, inherit);
+      }
+    </style>
+    <script
+      defer
+      src="https://umami-iamjarl.vercel.app/script.js"
+      data-website-id="83a51c18-5035-4694-8f76-15c3cd37055a"
+    ></script>
+    <!--
+      The web-tools display face (#84) for the headings and the wordmark:
+      the design system's @font-face and --ij-font-display, filled in at
+      build time with the url of the woff2 Vite emits (vite.config.ts).
+    -->
+    <!-- @ij-display-face -->
+  </head>
+  <body>
+    <main>
+      <div class="brand">
+        <img class="logo" src="/favicon.svg" alt="" width="32" height="32" />
+        <strong class="wordmark">PageLens</strong>
+      </div>
+
+      <h1>Support</h1>
+      <p>
+        Write to <a href="mailto:support@iamjarl.com">support@iamjarl.com</a>.
+        Say which browser you use, and the address of the page if you don’t mind
+        sharing it. You can also
+        <a href="https://github.com/JarlLyng/PageLens/issues"
+          >report a bug on GitHub</a
+        >.
+      </p>
+
+      <h2>Measure a page</h2>
+      <ul>
+        <li>
+          <strong>Chrome:</strong> open the page and click the PageLens icon in
+          the toolbar. If you can’t see it, click the puzzle piece and pin
+          PageLens.
+        </li>
+        <li>
+          <strong>Safari on Mac:</strong> open the PageLens app and click
+          <strong>Open Safari’s settings</strong>. Turn on PageLens, then click
+          its button in Safari’s toolbar.
+        </li>
+        <li>
+          <strong>Safari on iPhone and iPad:</strong> open the page and tap the
+          button at the left of the address. Choose
+          <strong>Manage Extensions</strong> and turn on PageLens. Then choose
+          PageLens in the same menu.
+        </li>
+      </ul>
+
+      <h2>It says that files are not counted</h2>
+      <p>
+        Some servers hide the size of their files, and some files are blocked.
+        PageLens can’t see their size, so it leaves them out and tells you how
+        many there are. When there are many, the score is probably too high, and
+        PageLens says that too.
+      </p>
+
+      <h2>The page can’t be analyzed</h2>
+      <p>
+        Browsers don’t let extensions read their own pages, such as settings, a
+        new tab or the extension store. Try an ordinary web page.
+      </p>
+
+      <h2>The figures change from time to time</h2>
+      <p>
+        The browser may reuse files from an earlier visit, and ads and videos
+        differ. When PageLens offers to reload the page, use that for the most
+        complete figures.
+      </p>
+
+      <h2>Save a report as PDF</h2>
+      <p>
+        Choose <strong>PDF report</strong> in PageLens, then
+        <strong>Save as PDF</strong>. The browser’s print window opens. On
+        iPhone and iPad, tap the share button there and choose
+        <strong>Save to Files</strong>.
+      </p>
+
+      <h2>Delete saved results</h2>
+      <p>
+        PageLens saves results only if you turn on
+        <strong>Compare with last time</strong>. Choose
+        <strong>Turn off and delete saved results</strong> in the same place to
+        delete them all. The <a href="/privacy.html">privacy policy</a> says
+        what else is stored.
+      </p>
+
+      <hr />
+      <p class="muted"><a href="./">← Back to PageLens</a></p>
+    </main>
+    <!--
+      The cross-links, the year, the component script and the store links
+      (data-ij-store-link, @ij-store, from the design system's registry, #102)
+      are filled in at build time by the pagelens:inline-cross-links plugin
+      (vite.config.ts) —
+      this file sits in public/ and is otherwise copied as is. The anchors
+      must stay direct children of <ij-footer> to be slotted.
+    -->
+    <div class="site-footer">
+      <ij-footer
+        app="pagelens"
+        tagline="See the carbon footprint of any web page."
+        links-label="PageLens"
+      >
+        <a slot="links" data-ij-store-link="footer">Add to Chrome</a>
+        <a slot="links" href="/guide/">Guide</a>
+        <a slot="links" href="/#faq">FAQ</a>
+        <a slot="links" href="/support.html">Support</a>
+        <a slot="links" href="/privacy.html">Privacy</a>
+
+        <!-- @ij-cross-links -->
+
+        <p slot="fineprint">
+          &copy;
+          <!-- @ij-year -->
+          IAMJARL &middot; Powered by
+          <a href="https://www.thegreenwebfoundation.org/co2-js/">CO2.js</a>
+          &amp;
+          <a href="https://www.thegreenwebfoundation.org/"
+            >The Green Web Foundation</a
+          >
+        </p>
+
+        <!-- Unslotted: shown only if the component script never loads. -->
+        <p>
+          &copy;
+          <!-- @ij-year -->
+          IAMJARL
+        </p>
+      </ij-footer>
+    </div>
+    <!-- @ij-footer-script -->
+  </body>
+</html>
