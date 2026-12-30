@@ -8,8 +8,8 @@ export const GITHUB_URL = 'https://github.com/JarlLyng/PageLens'
  *
  * Read from the registry rather than written out here: a typo in the event or
  * the store would not fail anything, it would quietly split the metric in
- * two. Umami is cookieless and this sends no personal data and no click ID,
- * which is what the privacy policy already describes.
+ * two. What Umami stores for a visit is in the privacy policy; keep the two in
+ * step.
  *
  * `nav` is the header's call to action and `footer` the footer's link. The
  * hero and the closing call to action carry the badge instead (StoreBadge).
