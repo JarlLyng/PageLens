@@ -22,6 +22,7 @@ describe('the green-hosting result of a scan', () => {
   let data: Record<string, unknown>
   let incognito: boolean
   let listener: Listener
+  let installed: (details: { reason: string }) => void
   const greencheck = vi.fn()
 
   const scan = () =>
@@ -38,16 +39,23 @@ describe('the green-hosting result of a scan', () => {
     vi.stubGlobal('fetch', greencheck)
     vi.stubGlobal('chrome', {
       runtime: {
-        onInstalled: { addListener: () => {} },
+        onInstalled: {
+          addListener: (added: typeof installed) => (installed = added),
+        },
         onMessage: { addListener: (added: Listener) => (listener = added) },
       },
       tabs: { get: async () => ({ incognito }) },
       scripting: { executeScript: async () => [{ result: raw }] },
       storage: {
         local: {
-          get: async (key: string) => ({ [key]: data[key] }),
+          get: async (key: string | null) =>
+            key === null ? { ...data } : { [key]: data[key] },
+          remove: async (keys: string | string[]) => {
+            for (const key of [keys].flat()) delete data[key]
+          },
           set: async (items: object) => void Object.assign(data, items),
         },
+        sync: { get: async () => ({}) },
       },
     })
     vi.resetModules()
@@ -70,5 +78,50 @@ describe('the green-hosting result of a scan', () => {
       data: { snapshot: { hosting: { status: 'green' } } },
     })
     expect(data).toEqual({})
+  })
+  const saved = (daysAgo: number) => ({
+    status: 'green',
+    hostedBy: null,
+    checkedAt: Date.now() - daysAgo * 24 * 60 * 60 * 1000,
+  })
+
+  it.each([false, true])(
+    'deletes the expired results of other sites (incognito: %s)',
+    async (inIncognito) => {
+      incognito = inIncognito
+      data = {
+        'gwf:old.example': saved(8),
+        'gwf:recent.example': saved(6),
+        monthlyVisits: 500,
+      }
+      await scan()
+      expect(data).not.toHaveProperty(['gwf:old.example'])
+      expect(data).toHaveProperty(['gwf:recent.example'])
+      expect(data.monthlyVisits).toBe(500)
+    },
+  )
+
+  it('asks again when the result has expired', async () => {
+    incognito = false
+    data = { 'gwf:secret.example': saved(8) }
+    await scan()
+    expect(greencheck).toHaveBeenCalledTimes(1)
+    expect(data['gwf:secret.example']).toMatchObject({
+      hostedBy: 'Example Host',
+    })
+  })
+
+  it.each([
+    ['update', ['historyEnabled', 'monthlyVisits']],
+    ['chrome_update', ['gwf:a.example', 'historyEnabled', 'monthlyVisits']],
+  ])('after %s keeps %j', async (reason, kept) => {
+    data = {
+      'gwf:a.example': saved(1),
+      historyEnabled: true,
+      monthlyVisits: 500,
+    }
+    installed({ reason })
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(Object.keys(data).sort()).toEqual(kept)
   })
 })
