@@ -28,6 +28,11 @@ npm run build         # production build
 CI runs all five on every PR (lint, format check, type-check, tests, build),
 and they must pass.
 
+**Changes to how PageLens looks aren't taken in as pull requests.** The look
+comes from [iamjarl-design](https://github.com/JarlLyng/iamjarl-design), which
+our other apps share. If something is hard to read or use, open an issue and
+describe the problem. Keep a bug fix in a pull request of its own.
+
 ## Project conventions
 
 - **`src/core/` is pure and framework-free.** No `chrome.*` or DOM access lives
