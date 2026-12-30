@@ -1,0 +1,15 @@
+{
+  "originHash" : "807ec8f03dcd361bd083f835442e58cad9ef0af0e79c45c8a20b9425ecdfd51b",
+  "pins" : [
+    {
+      "identity" : "iamjarl-design",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/JarlLyng/iamjarl-design",
+      "state" : {
+        "revision" : "e4a64598b0485b201bd24b046a12c37aa66fdf94",
+        "version" : "1.46.0"
+      }
+    }
+  ],
+  "version" : 3
+}

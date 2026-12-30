@@ -30,6 +30,7 @@ export default tseslint.config(
         ...globals.node,
         chrome: 'readonly',
         __STORE_BUILD__: 'readonly',
+        __SAFARI_BUILD__: 'readonly',
       },
     },
     plugins: { 'react-hooks': reactHooks },

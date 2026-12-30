@@ -82,3 +82,17 @@ body {
   width: 380px;
   min-height: 200px;
 }
+
+/* Safari on iPhone and iPad (nothing else knows this property) shows the popup
+   as a sheet and decides its width. */
+@supports (-webkit-touch-callout: none) {
+  #root {
+    width: auto;
+    min-width: 320px;
+  }
+
+  /* Safari zooms in on a field with smaller text. */
+  input {
+    font-size: 16px;
+  }
+}

@@ -13,6 +13,7 @@ const isSafari = process.env.PAGELENS_TARGET === 'safari'
 export default defineConfig({
   define: {
     __STORE_BUILD__: JSON.stringify(isStore),
+    __SAFARI_BUILD__: JSON.stringify(isSafari),
   },
   plugins: [react(), crx({ manifest })],
   resolve: {

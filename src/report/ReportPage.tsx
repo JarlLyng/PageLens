@@ -43,6 +43,30 @@ function Figure({ value, label }: { value: string; label: string }) {
   )
 }
 
+/** Where the print window keeps "save as PDF", which differs by browser. */
+function SaveHint() {
+  if (!__SAFARI_BUILD__) {
+    return (
+      <p>
+        In the print window, choose <strong>Save as PDF</strong> as the
+        destination.
+      </p>
+    )
+  }
+  // Safari on iPad says it is a Mac, but no Mac has a touch screen.
+  return navigator.maxTouchPoints > 0 ? (
+    <p>
+      In the print window, tap the <strong>share button</strong>, then{' '}
+      <strong>Save to Files</strong>.
+    </p>
+  ) : (
+    <p>
+      In the print window, open the <strong>PDF</strong> menu and choose{' '}
+      <strong>Save as PDF</strong>.
+    </p>
+  )
+}
+
 export function ReportPage({ report }: { report: Report | null }) {
   if (!report) {
     return (
@@ -64,10 +88,7 @@ export function ReportPage({ report }: { report: Report | null }) {
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-5 bg-ij-bg p-8 font-sans text-ij-text print:max-w-none print:p-0">
       <div className="flex items-center justify-between gap-4 rounded-ij-md bg-ij-muted p-3 text-xs text-ij-text-secondary print:hidden">
-        <p>
-          In the print window, choose <strong>Save as PDF</strong> as the
-          destination.
-        </p>
+        <SaveHint />
         <button
           type="button"
           onClick={() => window.print()}

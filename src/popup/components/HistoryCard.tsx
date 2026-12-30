@@ -8,7 +8,9 @@ import type {
 } from '@/core/types'
 
 const SKIPPED: Record<HistorySkipReason, string> = {
-  incognito: 'Not saved: PageLens keeps nothing from incognito windows.',
+  incognito: __SAFARI_BUILD__
+    ? 'Not saved: PageLens keeps nothing from private browsing.'
+    : 'Not saved: PageLens keeps nothing from incognito windows.',
   'several-views':
     'Not saved: these figures cover more than this view. Reload and measure to save and compare.',
   'cached-files':
@@ -206,7 +208,7 @@ export function HistoryCard({ history, onTurnOn, onTurnOff }: Props) {
         <>
           <p>
             Save your results and see what changed the next time you measure a
-            page. They stay on this computer.
+            page. They stay on this device.
           </p>
           <button
             type="button"

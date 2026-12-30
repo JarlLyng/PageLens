@@ -4,6 +4,21 @@ All notable changes to PageLens are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **An app for Safari on Mac, iPhone and iPad** in `safari/` (#24). It holds the
+  same extension as Chrome, without deep scan, and shows whether PageLens is on
+  in Safari and how to use it. Not in the App Store yet.
+
+### Changed
+
+- "Compare with last time" says that results stay on this **device**, not this
+  computer.
+- The report's text at the bottom is no longer split between two pages in
+  Safari, and in Safari the report says where that browser saves a PDF.
+
 ## [1.5.0] - 2026-12-30
 
 ### Added

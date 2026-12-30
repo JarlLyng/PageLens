@@ -146,7 +146,9 @@ repo's `CONVENTIONS.md` and `SEO_GUIDANCE.md`, and hand the results in
   offers a reload.
 - No unused-JS/CSS measurement in **quick** scan — that's deep-scan only.
 - No analytics or tracking in the extension; no data sold or shared.
-- The published store build has **no** `debugger` permission / deep scan.
+- The published store build has **no** `debugger` permission / deep scan, and
+  neither has the Safari app.
+- PageLens isn't in the App Store yet.
 
 ## Requirements
 
@@ -159,10 +161,14 @@ npm install
 npm run dev            # HMR build → dist/, load unpacked in chrome://extensions
 npm run build          # production (full, incl. deep scan) → dist/
 npm run package:store  # debugger-free store zip → pagelens-store.zip
+npm run package:safari # the Safari build → dist-safari/, used by safari/
 npm test               # vitest (core/ analysis logic)
 npm run lint           # eslint
 npm run format         # prettier
 ```
+
+The Safari app for Mac, iPhone and iPad is in [`safari/`](safari/) (#24, not in
+the App Store yet). How to build it: [`docs/RELEASING.md`](docs/RELEASING.md).
 
 The marketing site lives in [`site/`](site/) (its own `npm` project).
 

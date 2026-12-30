@@ -37,3 +37,6 @@ jobs:
 
       - name: Build extension
         run: npm run build
+
+      - name: Build Safari extension
+        run: npm run package:safari

@@ -8,7 +8,7 @@ export type AnalysisState =
   | { status: 'error'; message: string }
 
 const UNSCRIPTABLE =
-  /^(chrome|edge|about|chrome-extension|view-source|devtools):/
+  /^(chrome|edge|about|chrome-extension|safari-web-extension|view-source|devtools):/
 
 const REQUEST_TYPE = {
   quick: 'ANALYZE',

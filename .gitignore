@@ -6,6 +6,10 @@ dist
 dist-store
 dist-safari
 *.zip
+safari/*.xcodeproj
+safari/**/Info.plist
+safari/**/*.entitlements
+safari/build
 .vite
 
 # Local / editor / OS

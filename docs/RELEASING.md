@@ -32,24 +32,30 @@ CI builds the extension but never loads it, so a change to the build chain
 (Vite, crxjs, a Manifest V3 field) can pass every check and still ship
 something Chrome refuses to run.
 
-## Try the Safari build (experimental)
+## The Safari app (not in the App Store yet)
+
+[`safari/`](../safari) wraps the store build (no `debugger`, no deep scan) in an
+app for Mac, iPhone and iPad, because the App Store only takes extensions inside
+an app (#24). `safari/project.yml` is the source; the Xcode project, the
+Info.plist files and the entitlements are generated and git-ignored.
 
 ```bash
-npm run package:safari   # → dist-safari/ and pagelens-safari.zip
+npm run package:safari            # → dist-safari/ and pagelens-safari.zip
+cd safari && xcodegen generate    # → PageLens.xcodeproj
+open PageLens.xcodeproj           # choose a simulator or My Mac, then Run
 ```
 
-This is the store build (no `debugger`, no deep scan) with a Safari manifest,
-for Safari 16.4 or later. It is not published anywhere yet. To load it on a Mac:
-
-1. **Safari → Settings → Advanced** → turn on **Show features for web
-   developers**.
-2. **Settings → Developer → Add Temporary Extension…** → select `dist-safari/`
-   or the zip.
-3. **Settings → Extensions** → turn on PageLens, then open the popup on a
-   content-rich page.
-
-Safari removes a temporary extension when it quits or after 24 hours. No Xcode
-or Apple developer account is needed for this.
+- **Version:** `MARKETING_VERSION` in `safari/project.yml` follows
+  `package.json`. A test and the build itself fail when they differ.
+- **After a change in `src/`,** run `npm run package:safari` before Xcode builds:
+  Xcode copies `dist-safari/`, it doesn't make it.
+- **Xcode Cloud** makes everything itself with `safari/ci_scripts/`.
+- **Try it on iPhone:** open a page in Safari, tap the button at the left of the
+  address, **Manage Extensions**, turn on PageLens, then choose it in the same
+  menu. Check a scan, **Reload and measure**, and **PDF report**.
+- **Try it on a Mac** without signing: **Safari → Settings → Advanced** → **Show
+  features for web developers**, then **Developer → Add Temporary Extension…** →
+  `dist-safari/`. Safari removes it when it quits or after 24 hours.
 
 ## Automated publishing (GitHub Actions)
 

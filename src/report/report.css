@@ -19,6 +19,15 @@ html {
 }
 
 @media print {
+  /* Safari splits a flex container's items across pages whatever they ask for. */
+  main {
+    display: block;
+  }
+
+  main > * + * {
+    margin-top: 1.25rem;
+  }
+
   section,
   li,
   footer {

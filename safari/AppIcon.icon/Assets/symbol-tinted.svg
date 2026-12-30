@@ -1,0 +1,7 @@
+<!-- From iamjarl-design's icons/pagelens.svg (v1.46.0). Change the motif there, not here. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <path d="M476 828 H292 Q228 828 228 764 V260 Q228 196 292 196 H636 Q700 196 700 260 V420" fill="none" stroke="#FFFFFF" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M364 356 H564" fill="none" stroke="#FFFFFF" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="640" cy="640" r="128" fill="none" stroke="#FFFFFF" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M731 731 L828 828" fill="none" stroke="#FFFFFF" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
