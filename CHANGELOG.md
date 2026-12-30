@@ -4,23 +4,29 @@ All notable changes to PageLens are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.5.1] - 2026-12-31
 
-### Added
+### Fixed
 
-- **An app for Safari on Mac, iPhone and iPad** in `safari/` (#24). It holds the
-  same extension as Chrome, without deep scan, and shows whether PageLens is on
-  in Safari and how to use it. Not in the App Store yet.
+- **The name of a site measured in an incognito window was saved.** It was in
+  the green-hosting result, which PageLens keeps for a week so it doesn't have
+  to ask again. Results from incognito windows are no longer saved, and the
+  update deletes the ones saved before.
+- Expired green-hosting results are deleted at the next scan. They used to stay
+  on the device.
 
 ### Changed
 
-- PageLens no longer saves the green-hosting result, which names the site, from
-  incognito windows and private browsing. An update deletes the results saved
-  before, and expired ones are deleted at the next scan instead of staying.
 - "Compare with last time" says that results stay on this **device**, not this
   computer.
-- The report's text at the bottom is no longer split between two pages in
-  Safari, and in Safari the report says where that browser saves a PDF.
+
+### Internal
+
+- An app for Safari on Mac, iPhone and iPad in `safari/` (#24). It holds the
+  same extension as Chrome, without deep scan, and shows whether PageLens is on
+  in Safari and how to use it. Not in the App Store yet.
+- In Safari, the report's text at the bottom is no longer split between two
+  pages, and the report says where that browser saves a PDF.
 
 ## [1.5.0] - 2026-12-30
 
