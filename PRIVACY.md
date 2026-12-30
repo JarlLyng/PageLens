@@ -53,9 +53,17 @@ We do not collect, store, share, or sell any personal information.
 ## This website
 
 This policy describes the PageLens browser extension. The PageLens website
-(pagelens.iamjarl.com) uses [Umami](https://umami.is/) — a privacy-friendly,
-cookieless analytics tool — to measure visits in aggregate. It sets no cookies
-and does not collect personal data.
+(pagelens.iamjarl.com) uses [Umami](https://umami.is/), an analytics tool, to
+count visits and how often visitors follow the link to the Chrome Web Store. It
+sets no cookies.
+
+For each visit it stores the page, where you came from, clicks on the store
+links, your browser, operating system, device type, screen size and language,
+and an approximate place (country, region and city) worked out from your IP
+address. If the address you arrive with contains an ad click ID, that is stored
+too. The IP address isn't stored. To count visits without cookies, Umami makes a
+number from this site, your IP address and your browser. The number changes
+every day and is different on every site.
 
 ## Contact
 
