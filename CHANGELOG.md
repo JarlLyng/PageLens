@@ -15,7 +15,8 @@ All notable changes to PageLens are documented here. The format is based on
 ### Changed
 
 - PageLens no longer saves the green-hosting result, which names the site, from
-  incognito windows and private browsing.
+  incognito windows and private browsing. An update deletes the results saved
+  before, and expired ones are deleted at the next scan instead of staying.
 - "Compare with last time" says that results stay on this **device**, not this
   computer.
 - The report's text at the bottom is no longer split between two pages in

@@ -15,7 +15,7 @@ import {
 import { routeChangedSinceLoad } from '@/core/route'
 import { computeEcoScore } from '@/core/score'
 import { collectPageResources } from '@/content/collector'
-import { checkGreenHosting } from '@/lib/greenweb'
+import { checkGreenHosting, clearHostingCache } from '@/lib/greenweb'
 import { recordScan, turnOffHistory, turnOnHistory } from '@/lib/history'
 import { getMonthlyVisits, migrateSettingsFromSync } from '@/lib/settings'
 import type {
@@ -38,6 +38,11 @@ chrome.runtime.onInstalled.addListener((details) => {
   migrateSettingsFromSync().catch((err: unknown) =>
     console.warn('[PageLens] settings migration failed:', err),
   )
+  if (details.reason === 'update') {
+    clearHostingCache().catch((err: unknown) =>
+      console.warn('[PageLens] clearing the hosting cache failed:', err),
+    )
+  }
 })
 
 function hostnameOf(url: string): string | null {
