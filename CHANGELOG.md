@@ -14,6 +14,8 @@ All notable changes to PageLens are documented here. The format is based on
 
 ### Changed
 
+- PageLens no longer saves the green-hosting result, which names the site, from
+  incognito windows and private browsing.
 - "Compare with last time" says that results stay on this **device**, not this
   computer.
 - The report's text at the bottom is no longer split between two pages in

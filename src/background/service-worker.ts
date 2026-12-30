@@ -75,12 +75,12 @@ async function buildSnapshot(
     coverage,
   })
 
+  const { incognito } = await chrome.tabs.get(tabId)
   const hostname = hostnameOf(raw.pageUrl)
   const hosting = hostname
-    ? await checkGreenHosting(hostname)
+    ? await checkGreenHosting(hostname, incognito)
     : { status: 'unknown' as const, hostedBy: null }
 
-  const { incognito } = await chrome.tabs.get(tabId)
   const monthlyVisits = await getMonthlyVisits()
   const carbon = estimateCarbon(
     weight.totalBytes,

@@ -34,10 +34,12 @@ async function writeCache(hostname: string, entry: CacheEntry): Promise<void> {
 
 /**
  * Look up green-hosting status for a hostname, cached per host with a TTL.
- * Any network/parse failure degrades gracefully to "unknown".
+ * Any network/parse failure degrades gracefully to "unknown". The cache names
+ * the site, so nothing is added to it from an incognito window.
  */
 export async function checkGreenHosting(
   hostname: string,
+  incognito: boolean,
 ): Promise<HostingResult> {
   const cached = await readCache(hostname)
   if (cached) return { status: cached.status, hostedBy: cached.hostedBy }
@@ -51,7 +53,8 @@ export async function checkGreenHosting(
       status: data.green ? 'green' : 'not-green',
       hostedBy: data.hosted_by ?? null,
     }
-    await writeCache(hostname, { ...result, checkedAt: Date.now() })
+    if (!incognito)
+      await writeCache(hostname, { ...result, checkedAt: Date.now() })
     return result
   } catch (err) {
     console.warn('[PageLens] greencheck failed:', err)

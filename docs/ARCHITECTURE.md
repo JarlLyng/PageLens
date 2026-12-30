@@ -217,7 +217,7 @@ In `chrome.storage.local`, on the device:
   was in `storage.sync`; the worker moves it on install and update.
 - `gwf:<hostname>`, the greencheck result, for `GWF_CACHE_TTL_MS`
   ([`lib/greenweb.ts`](../src/lib/greenweb.ts)). A failed lookup is
-  "unknown" and is not cached.
+  "unknown" and is not cached, and neither is one from an incognito window.
 - `historyEnabled` and `history`, the saved results
   ([`lib/history.ts`](../src/lib/history.ts), #5). Written only after the user
   turns it on; turning it off deletes both. Only the worker writes them, one
