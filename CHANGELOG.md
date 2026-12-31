@@ -4,6 +4,14 @@ All notable changes to PageLens are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/), and this project adheres to
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Internal
+
+- The Safari build measures in the popup and has no background script. Safari on
+  iPhone doesn't start one again after Safari has been closed, so the popup kept
+  loading until PageLens was turned off and on (#24). Chrome is unchanged.
+
 ## [1.5.1] - 2026-12-31
 
 ### Fixed

@@ -3,6 +3,8 @@
 //
 // - the manifest asks for `debugger`: the store build must not (deep scan is
 //   left out of it, and the permission means a slower review);
+// - the Safari build has a background script: Safari on iPhone doesn't start it
+//   again after Safari has been closed, so the popup does the work there;
 // - an icon the manifest names is missing or is not the size it claims;
 // - the 128 px icon has artwork in its outer 16 px. Chrome asks for the
 //   artwork in the middle 96 with transparent padding around it (#137,
@@ -25,6 +27,10 @@ const manifest = JSON.parse(readFileSync(resolve(DIR, 'manifest.json'), 'utf8'))
 
 if (manifest.permissions?.includes('debugger')) {
   problems.push('manifest.json asks for the debugger permission.')
+}
+
+if (manifest.browser_specific_settings?.safari && manifest.background) {
+  problems.push('manifest.json has a background script in the Safari build.')
 }
 
 /** Width, height and RGBA rows of an 8-bit, non-interlaced PNG. */

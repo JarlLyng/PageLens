@@ -52,7 +52,8 @@ open PageLens.xcodeproj           # choose a simulator or My Mac, then Run
 - **Xcode Cloud** makes everything itself with `safari/ci_scripts/`.
 - **Try it on iPhone:** open a page in Safari, tap the button at the left of the
   address, **Manage Extensions**, turn on PageLens, then choose it in the same
-  menu. Check a scan, **Reload and measure**, and **PDF report**.
+  menu. Check a scan, **Reload and measure**, and **PDF report**. Then close
+  Safari completely, open it again and check a scan once more.
 - **Try it on a Mac** without signing: **Safari → Settings → Advanced** → **Show
   features for web developers**, then **Developer → Add Temporary Extension…** →
   `dist-safari/`. Safari removes it when it quits or after 24 hours.
