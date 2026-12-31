@@ -43,11 +43,20 @@ export interface ScanResult {
 export type PageLensResponse<T> =
   { ok: true; data: T } | { ok: false; error: string }
 
-/** Typed wrapper around chrome.runtime.sendMessage for popup callers. */
+/**
+ * Popup → pipeline. In Chrome the service worker answers, so a scan survives
+ * the popup closing. In Safari on iPhone the background script isn't started
+ * again after Safari has been closed, and the message is never answered. The
+ * popup can call every API a quick scan needs, so there it does the work itself.
+ */
 export async function sendMessage<R extends PageLensRequest>(
   request: R,
 ): Promise<
   PageLensResponse<R extends HistoryRequest ? HistoryState : ScanResult>
 > {
+  if (__SAFARI_BUILD__) {
+    const { answer } = await import('@/background/answer')
+    return answer(request) as ReturnType<typeof sendMessage<R>>
+  }
   return chrome.runtime.sendMessage(request)
 }
