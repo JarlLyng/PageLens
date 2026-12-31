@@ -68,8 +68,9 @@ The published store build leaves the deep scan out entirely: see section 6.
    [`useAnalysis`](../src/popup/hooks/useAnalysis.ts) finds the active tab,
    refuses browser-internal pages, and sends `ANALYZE` (or `DEEP_SCAN`, or
    `RELOAD_SCAN`) to the service worker ([`lib/messaging.ts`](../src/lib/messaging.ts)).
-2. The [service worker](../src/background/service-worker.ts) gets the raw
-   capture from the collector or the deep scan.
+2. The [service worker](../src/background/service-worker.ts) hands the request
+   to [`answer`](../src/background/answer.ts), which gets the raw capture from
+   the collector or the deep scan.
 3. Both feed one pipeline, `buildSnapshot`: classify → aggregate →
    recommendations → green-hosting check → CO₂ → Eco Score.
 4. The worker returns an `AnalysisSnapshot` and the popup renders it.
@@ -86,6 +87,11 @@ popup's result, always in light colours. It is not in the manifest, so
 would kill an in-flight `fetch` or a deep scan, and the debugger is driven from
 the background. The analysis itself is framework-free, so it is unit-tested
 without a browser.
+
+**Except in Safari:** there `sendMessage` calls `answer` in the popup, and the
+build has no background script. Safari on iPhone doesn't start one again after
+Safari has been closed, so the popup waited forever. Without deep scan, the popup
+can call every API the scan needs. A scan stops if the popup closes.
 
 ---
 
@@ -109,7 +115,8 @@ src/
     constants.ts           thresholds, weights, limits
     format.ts              bytes, grams, percentages
   background/
-    service-worker.ts      message handler, shared pipeline
+    service-worker.ts      message and update handlers (Chrome)
+    answer.ts              runs a request; the shared scan pipeline
     deep-scan.ts           chrome.debugger / DevTools Protocol scan
   content/collector.ts     injected Performance-timing harvest
   lib/
@@ -192,7 +199,7 @@ itself is not adjusted, because there is nothing to adjust it by.
 
 ## 6. Manifest and builds
 
-- MV3, an `action` popup, a module service worker
+- MV3, an `action` popup, a module service worker (not in the Safari build)
   ([`manifest.config.ts`](../manifest.config.ts)).
 - **Permissions:** `activeTab`, `scripting`, `storage`, plus `debugger` in the
   full build only.
@@ -217,11 +224,13 @@ In `chrome.storage.local`, on the device:
   was in `storage.sync`; the worker moves it on install and update.
 - `gwf:<hostname>`, the greencheck result, for `GWF_CACHE_TTL_MS`
   ([`lib/greenweb.ts`](../src/lib/greenweb.ts)). A failed lookup is
-  "unknown" and is not cached.
+  "unknown" and is not cached, and neither is one from an incognito window.
+  Each scan deletes the expired ones. An update of the extension deletes them
+  all, because up to 1.5.0 incognito windows were cached too.
 - `historyEnabled` and `history`, the saved results
   ([`lib/history.ts`](../src/lib/history.ts), #5). Written only after the user
-  turns it on; turning it off deletes both. Only the worker writes them, one
-  change at a time.
+  turns it on; turning it off deletes both. Only the worker (in Safari, the
+  popup) writes them, one change at a time.
   - **Key:** origin, path and hash route (`pageKey`). The query is left out
     because it can hold personal data, so pages that differ only in the query
     share their results.

@@ -7,8 +7,8 @@ const permissions = ['activeTab', 'scripting', 'storage']
 if (!isStore) permissions.push('debugger')
 
 // Safari has no `debugger` API, so its build is always a store build too.
-// 16.4 is the first version with module service workers and with
-// PerformanceResourceTiming.transferSize, which the quick scan reads.
+// 16.4 is the first version with PerformanceResourceTiming.transferSize, which
+// the quick scan reads.
 const isSafari = process.env.PAGELENS_TARGET === 'safari'
 if (isSafari && !isStore) {
   throw new Error('Build for Safari with PAGELENS_STORE=1.')
@@ -45,10 +45,14 @@ export default defineManifest({
     default_title: 'PageLens — analyze this page',
     default_icon: isSafari ? safariToolbarIcon : icon,
   },
-  background: {
-    service_worker: 'src/background/service-worker.ts',
-    type: 'module',
-  },
+  // Safari doesn't reliably start a background script, so its popup does the
+  // work (see src/lib/messaging.ts).
+  ...(!isSafari && {
+    background: {
+      service_worker: 'src/background/service-worker.ts',
+      type: 'module' as const,
+    },
+  }),
   permissions,
   host_permissions: ['https://api.thegreenwebfoundation.org/*'],
   ...(isSafari && {
