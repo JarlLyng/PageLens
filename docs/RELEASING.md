@@ -54,6 +54,8 @@ open PageLens.xcodeproj           # choose a simulator or My Mac, then Run
   address, **Manage Extensions**, turn on PageLens, then choose it in the same
   menu. Check a scan, **Reload and measure**, and **PDF report**. Then close
   Safari completely, open it again and check a scan once more.
+- **Try it on iPad** the same way. In a wide window the extensions are in the
+  puzzle piece at the right of the address, in a narrow one at the left.
 - **Try it on a Mac** without signing: **Safari → Settings → Advanced** → **Show
   features for web developers**, then **Developer → Add Temporary Extension…** →
   `dist-safari/`. Safari removes it when it quits or after 24 hours.

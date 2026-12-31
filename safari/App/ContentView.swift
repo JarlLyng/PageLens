@@ -45,12 +45,25 @@ struct ContentView: View {
         "If Safari asks, allow PageLens on the page.",
     ]
     #else
-    private static let turnOnSteps: [LocalizedStringKey] = [
+    // Safari on iPad has a button of its own for extensions, but only when the window is wide. In a
+    // narrow one they are in the page menu, as on iPhone. This app can't see how wide Safari is.
+    private static let isPad = UIDevice.current.userInterfaceIdiom == .pad
+    private static let turnOnSteps: [LocalizedStringKey] = isPad ? [
+        "Open a web page in Safari.",
+        "Tap the puzzle piece at the right of the address. In a narrow window, tap the button at the left instead.",
+        "If you see a menu, choose **Manage Extensions**.",
+        "Turn on **PageLens**.",
+    ] : [
         "Open a web page in Safari.",
         "Tap the button at the left of the address, then **Manage Extensions**.",
         "Turn on **PageLens**.",
     ]
-    private static let measureSteps: [LocalizedStringKey] = [
+    private static let measureSteps: [LocalizedStringKey] = isPad ? [
+        "Open a web page in Safari.",
+        "Tap the puzzle piece at the right of the address. In a narrow window, tap the button at the left instead.",
+        "Choose **PageLens**.",
+        "If Safari asks, allow PageLens on the page.",
+    ] : [
         "Open a web page in Safari.",
         "Tap the button at the left of the address, then **PageLens**.",
         "If Safari asks, allow PageLens on the page.",
