@@ -1,0 +1,139 @@
+{
+  "app": "PageLens",
+  "mode": "light",
+  "ground": "#F7F7F3",
+  "text": "#161616",
+  "accent": "#D0FF00",
+  "chip_text": "#000000",
+  "glow": 0.16,
+  "align": "center",
+  "weight": "Heavy",
+  "cap_scale": 0.95,
+  "out_dir": "../1.5.1",
+  "shots": [
+    {
+      "raw": "raw/iphone/1-score.png",
+      "slot": "iphone-6.9",
+      "out": "iphone-6.9-1-score.png",
+      "caption": "See a page’s\n[carbon footprint]",
+      "subline": "One grade from A to F, right in Safari",
+      "shot_scale": 0.72,
+      "stickers": [
+        {
+          "text": "No account",
+          "x": 0.8,
+          "y": 0.385,
+          "angle": 7,
+          "style": "accent",
+          "scale": 0.85
+        }
+      ]
+    },
+    {
+      "raw": "raw/iphone/2-fixes.png",
+      "slot": "iphone-6.9",
+      "out": "iphone-6.9-2-fixes.png",
+      "caption": "Know what to\n[fix first]",
+      "subline": "And how much each fix could save",
+      "shot_scale": 0.72
+    },
+    {
+      "raw": "raw/iphone/3-weight.png",
+      "slot": "iphone-6.9",
+      "out": "iphone-6.9-3-weight.png",
+      "caption": "See what\n[weighs the most]",
+      "subline": "Video, images, scripts and fonts by size",
+      "shot_scale": 0.72
+    },
+    {
+      "raw": "raw/iphone/4-report.png",
+      "slot": "iphone-6.9",
+      "out": "iphone-6.9-4-report.png",
+      "caption": "Send it on\n[as a PDF]",
+      "subline": "The whole result, for a client or a colleague",
+      "shot_scale": 0.72
+    },
+    {
+      "raw": "raw/iphone/1-score.png",
+      "slot": "iphone-6.3",
+      "out": "iphone-6.3-1-score.png",
+      "caption": "See a page’s\n[carbon footprint]",
+      "subline": "One grade from A to F, right in Safari",
+      "shot_scale": 0.72,
+      "stickers": [
+        {
+          "text": "No account",
+          "x": 0.8,
+          "y": 0.385,
+          "angle": 7,
+          "style": "accent",
+          "scale": 0.85
+        }
+      ]
+    },
+    {
+      "raw": "raw/iphone/2-fixes.png",
+      "slot": "iphone-6.3",
+      "out": "iphone-6.3-2-fixes.png",
+      "caption": "Know what to\n[fix first]",
+      "subline": "And how much each fix could save",
+      "shot_scale": 0.72
+    },
+    {
+      "raw": "raw/iphone/3-weight.png",
+      "slot": "iphone-6.3",
+      "out": "iphone-6.3-3-weight.png",
+      "caption": "See what\n[weighs the most]",
+      "subline": "Video, images, scripts and fonts by size",
+      "shot_scale": 0.72
+    },
+    {
+      "raw": "raw/iphone/4-report.png",
+      "slot": "iphone-6.3",
+      "out": "iphone-6.3-4-report.png",
+      "caption": "Send it on\n[as a PDF]",
+      "subline": "The whole result, for a client or a colleague",
+      "shot_scale": 0.72
+    },
+    {
+      "raw": "raw/ipad/1-score.png",
+      "slot": "ipad-13",
+      "out": "ipad-13-1-score.png",
+      "caption": "See a page’s\n[carbon footprint]",
+      "subline": "One grade from A to F, right in Safari",
+      "shot_scale": 0.74,
+      "callout": [926, 452, 588, 362],
+      "callout_scale": 2.0,
+      "callout_at": 0.74,
+      "stickers": [
+        {
+          "text": "No account",
+          "x": 0.8,
+          "y": 0.6,
+          "angle": 7,
+          "style": "accent",
+          "scale": 0.8
+        }
+      ]
+    },
+    {
+      "raw": "raw/ipad/2-weight.png",
+      "slot": "ipad-13",
+      "out": "ipad-13-2-weight.png",
+      "caption": "See what\n[weighs the most]",
+      "subline": "Scripts, images, fonts and more, by size",
+      "shot_scale": 0.74,
+      "callout": [912, 292, 626, 448],
+      "callout_scale": 1.95,
+      "callout_at": 0.78
+    },
+    {
+      "raw": "raw/ipad/3-report.png",
+      "slot": "ipad-13",
+      "out": "ipad-13-3-report.png",
+      "caption": "Send it on\n[as a PDF]",
+      "subline": "The whole result, for a client or a colleague",
+      "shot_scale": 0.74
+    }
+  ]
+}
