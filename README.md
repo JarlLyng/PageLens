@@ -30,8 +30,9 @@ PageLens takes the bytes your browser recorded while loading the page you're on 
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License"></a>
 </p>
 
-PageLens is a Chrome extension (Manifest V3). This half covers what it does in
-detail, how to build and run it, how it is put together, and how to contribute.
+PageLens is a browser extension (Manifest V3) for Chrome and Safari. The Safari
+version isn't in the App Store yet. This half covers what it does in detail, how
+to build and run it, how it is put together, and how to contribute.
 
 ### Features
 
@@ -46,7 +47,7 @@ detail, how to build and run it, how it is put together, and how to contribute.
   fonts, video) and third-party share.
 - **Recommendations:** a prioritized list of what to fix first.
 - **Compare with last time (off by default):** saves your results on your
-  computer and shows what changed since you last measured the page.
+  device and shows what changed since you last measured the page.
 - **PDF report:** opens the result in a new tab, ready to save as a PDF and
   pass on.
 - **Deep scan (opt-in, dev build):** a DevTools-Protocol scan for exact transferred bytes
@@ -85,6 +86,14 @@ npm run format  # prettier --write
 **Load it in Chrome:** open `chrome://extensions`, enable **Developer mode**,
 click **Load unpacked**, and select the `dist/` folder.
 
+**Load it in Safari on a Mac:** run `npm run package:safari`. In **Safari →
+Settings → Advanced**, turn on **Show features for web developers**. Then, in
+**Developer**, click **Add Temporary Extension…**. The extension isn't signed, so
+Safari asks you to allow that first. Then select the `dist-safari/` folder. Safari
+removes the extension when you quit or after 24 hours. The deep scan isn't in this
+build, because Safari lacks the API for it. For the Mac, iPhone and iPad app, see
+[docs/RELEASING.md](docs/RELEASING.md).
+
 ### Project structure
 
 ```
@@ -98,6 +107,7 @@ src/
   lib/           Messaging, Green Web Foundation client, storage, settings
 tests/           Vitest suites for core/ (incl. score calibration)
 site/            Marketing site (Vite + React) → pagelens.iamjarl.com
+safari/          The app for Safari on Mac, iPhone and iPad
 docs/            Architecture & Chrome Web Store guides
 scripts/         Chrome Web Store publishing (cws.mjs), store build check
 ```
