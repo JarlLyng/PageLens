@@ -242,11 +242,11 @@ async function prerender(): Promise<string> {
  * them as they are, so transformIndexHtml never sees them; they are filled in
  * after the bundle is written instead (#79).
  */
-const STATIC_PAGES = ['guide/index.html', 'privacy.html']
+const STATIC_PAGES = ['guide/index.html', 'privacy.html', 'support.html']
 
 /**
  * The <ij-footer> component, as its own small file for the static pages. The
- * home page bundles it with React; these two pages load no bundle at all, so
+ * home page bundles it with React; these pages load no bundle at all, so
  * they get the component alone. Content-hashed so it can be cached for good.
  */
 const componentSource = readFileSync(
@@ -303,6 +303,7 @@ const SITEMAP_SOURCES: Record<string, string[]> = {
   'https://pagelens.iamjarl.com/': ['index.html', 'src'],
   'https://pagelens.iamjarl.com/guide/': ['public/guide/index.html'],
   'https://pagelens.iamjarl.com/privacy.html': ['public/privacy.html'],
+  'https://pagelens.iamjarl.com/support.html': ['public/support.html'],
 }
 
 function git(...args: string[]): string {
