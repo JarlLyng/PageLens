@@ -49,6 +49,7 @@ open PageLens.xcodeproj           # choose a simulator or My Mac, then Run
   `package.json`. A test and the build itself fail when they differ.
 - **After a change in `src/`,** run `npm run package:safari` before Xcode builds:
   Xcode copies `dist-safari/`, it doesn't make it.
+- **Pictures for the App Store:** [`appstore/`](../appstore).
 - **Xcode Cloud** makes everything itself with `safari/ci_scripts/`.
 - **Try it on iPhone:** open a page in Safari, tap the button at the left of the
   address, **Manage Extensions**, turn on PageLens, then choose it in the same
